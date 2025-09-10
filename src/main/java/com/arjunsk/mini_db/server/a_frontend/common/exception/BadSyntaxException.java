@@ -8,6 +8,16 @@ package com.arjunsk.mini_db.server.a_frontend.common.exception;
  */
 @SuppressWarnings("serial")
 public class BadSyntaxException extends RuntimeException {
+    
     public BadSyntaxException() {
+        super("SQL语法错误");
+    }
+    
+    public BadSyntaxException(String message) {
+        super(message);
+    }
+    
+    public BadSyntaxException(String message, Throwable cause) {
+        super(message, cause);
     }
 }
