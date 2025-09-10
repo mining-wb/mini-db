@@ -12,7 +12,7 @@ public class CreateTableData {
     private TableDefinition sch;
 
     /**
-     * Saves the table name and schema.
+     * 保存表名和模式。
      */
     public CreateTableData(String tblname, TableDefinition sch) {
         this.tblname = tblname;
@@ -20,18 +20,18 @@ public class CreateTableData {
     }
 
     /**
-     * Returns the name of the new table.
+     * 返回新表的名称。
      *
-     * @return the name of the new table
+     * @return 新表的名称
      */
     public String tableName() {
         return tblname;
     }
 
     /**
-     * Returns the schema of the new table.
+     * 返回新表的模式。
      *
-     * @return the schema of the new table
+     * @return 新表的模式
      */
     public TableDefinition newSchema() {
         return sch;

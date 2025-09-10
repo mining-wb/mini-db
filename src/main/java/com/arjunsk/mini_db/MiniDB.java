@@ -3,7 +3,7 @@ package com.arjunsk.mini_db;
 import com.arjunsk.mini_db.cli.MiniDbCli;
 
 /**
- * The Doorway to a Mini Database :)
+ * Mini数据库的入口 :)
  *
  * @author Arjun Sunil Kumar
  */

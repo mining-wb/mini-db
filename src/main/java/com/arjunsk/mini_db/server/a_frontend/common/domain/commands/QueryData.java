@@ -15,7 +15,7 @@ public class QueryData {
     private A_Predicate pred;
 
     /**
-     * Saves the field and table list and predicate.
+     * 保存字段和表列表以及谓词。
      */
     public QueryData(List<String> fields, String table, A_Predicate pred) {
         this.fields = fields;
@@ -24,28 +24,27 @@ public class QueryData {
     }
 
     /**
-     * Returns the fields mentioned in the select clause.
+     * 返回select子句中提到的字段。
      *
-     * @return a list of field names
+     * @return 字段名列表
      */
     public List<String> fields() {
         return fields;
     }
 
     /**
-     * Returns the tables mentioned in the from clause.
+     * 返回from子句中提到的表。
      *
-     * @return a collection of table names
+     * @return 表名集合
      */
     public String table() {
         return table;
     }
 
     /**
-     * Returns the predicate that describes which
-     * records should be in the output table.
+     * 返回描述哪些记录应该在输出表中的谓词。
      *
-     * @return the query predicate
+     * @return 查询谓词
      */
     public A_Predicate pred() {
         return pred;

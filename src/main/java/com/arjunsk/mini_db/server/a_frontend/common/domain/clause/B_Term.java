@@ -10,11 +10,10 @@ public class B_Term {
     private C_Expression lhs, rhs;
 
     /**
-     * Create a new term that compares two expressions
-     * for equality.
+     * 创建一个新的项，用于比较两个表达式是否相等
      *
-     * @param lhs the LHS expression
-     * @param rhs the RHS expression
+     * @param lhs 左侧表达式
+     * @param rhs 右侧表达式
      */
     public B_Term(C_Expression lhs, C_Expression rhs) {
         this.lhs = lhs;
@@ -22,12 +21,11 @@ public class B_Term {
     }
 
     /**
-     * Return true if both of the term's expressions
-     * evaluate to the same constant,
-     * with respect to the specified scan.
+     * 如果该项的两个表达式在指定的扫描中
+     * 求值得到相同的常量，则返回true
      *
-     * @param s the scan
-     * @return true if both expressions have the same value in the scan
+     * @param s 扫描器
+     * @return 如果两个表达式在扫描中具有相同的值则返回true
      */
     public boolean isSatisfied(RORecordScan s) {
         D_Constant lhsval = lhs.evaluate(s);
@@ -36,13 +34,13 @@ public class B_Term {
     }
 
     /**
-     * Determine if this term is of the form "F=c"
-     * where F is the specified field and c is some constant.
-     * If so, the method returns that constant.
-     * If not, the method returns null.
+     * 判断该项是否为"F=c"的形式，
+     * 其中F是指定的字段，c是某个常量。
+     * 如果是，则返回该常量。
+     * 如果不是，则返回null。
      *
-     * @param fldname the name of the field
-     * @return either the constant or null
+     * @param fldname 字段名
+     * @return 常量或null
      */
     public D_Constant equatesWithConstant(String fldname) {
         if (lhs.isFieldName() &&
@@ -58,13 +56,13 @@ public class B_Term {
     }
 
     /**
-     * Determine if this term is of the form "F1=F2"
-     * where F1 is the specified field and F2 is another field.
-     * If so, the method returns the name of that field.
-     * If not, the method returns null.
+     * 判断该项是否为"F1=F2"的形式，
+     * 其中F1是指定的字段，F2是另一个字段。
+     * 如果是，则返回该字段的名称。
+     * 如果不是，则返回null。
      *
-     * @param fldname the name of the field
-     * @return either the name of the other field, or null
+     * @param fldname 字段名
+     * @return 另一个字段的名称，或null
      */
     public String equatesWithField(String fldname) {
         if (lhs.isFieldName() &&
@@ -80,11 +78,10 @@ public class B_Term {
     }
 
     /**
-     * Return true if both of the term's expressions
-     * apply to the specified schema.
+     * 如果该项的两个表达式都适用于指定的模式，则返回true
      *
-     * @param sch the schema
-     * @return true if both expressions apply to the schema
+     * @param sch 模式
+     * @return 如果两个表达式都适用于模式则返回true
      */
     public boolean appliesTo(TableDefinition sch) {
         return lhs.appliesTo(sch) && rhs.appliesTo(sch);

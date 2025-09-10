@@ -19,53 +19,50 @@ public class C_Expression {
     }
 
     /**
-     * Evaluate the expression with respect to the
-     * current record of the specified scan.
+     * 根据指定扫描的当前记录求值表达式。
      *
-     * @param s the scan
-     * @return the value of the expression, as a Constant
+     * @param s 扫描器
+     * @return 表达式的值，作为常量
      */
     public D_Constant evaluate(RORecordScan s) {
         return (val != null) ? val : s.getVal(fldname);
     }
 
     /**
-     * Return true if the expression is a field reference.
+     * 如果表达式是字段引用，则返回true。
      *
-     * @return true if the expression denotes a field
+     * @return 如果表达式表示字段则返回true
      */
     public boolean isFieldName() {
         return fldname != null;
     }
 
     /**
-     * Return the constant corresponding to a constant expression,
-     * or null if the expression does not
-     * denote a constant.
+     * 返回常量表达式对应的常量，
+     * 如果表达式不表示常量，则返回null。
      *
-     * @return the expression as a constant
+     * @return 表达式作为常量
      */
     public D_Constant asConstant() {
         return val;
     }
 
     /**
-     * Return the field name corresponding to a constant expression,
-     * or null if the expression does not
-     * denote a field.
+     * 返回常量表达式对应的字段名，
+     * 如果表达式不表示字段，则返回null。
      *
-     * @return the expression as a field name
+     * @return 表达式作为字段名
      */
     public String asFieldName() {
         return fldname;
     }
 
     /**
-     * Determine if all of the fields mentioned in this expression
-     * are contained in the specified schema.
+     * 判断此表达式中提到的所有字段
+     * 是否都包含在指定的模式中。
      *
-     * @param sch the schema
-     * @return true if all fields in the expression are in the schema
+     * @param sch 模式
+     * @return 如果表达式中的所有字段都在模式中则返回true
      */
     public boolean appliesTo(TableDefinition sch) {
         return (val != null) ? true : sch.hasField(fldname);

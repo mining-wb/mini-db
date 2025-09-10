@@ -15,7 +15,7 @@ public class ModifyData {
     private A_Predicate pred;
 
     /**
-     * Saves the table name, the modified field and its new value, and the predicate.
+     * 保存表名、修改的字段及其新值，以及谓词。
      */
     public ModifyData(String tblname, String fldname, C_Expression newval, A_Predicate pred) {
         this.tblname = tblname;
@@ -25,39 +25,38 @@ public class ModifyData {
     }
 
     /**
-     * Returns the name of the affected table.
+     * 返回受影响表的名称。
      *
-     * @return the name of the affected table
+     * @return 受影响表的名称
      */
     public String tableName() {
         return tblname;
     }
 
     /**
-     * Returns the field whose values will be modified
+     * 返回其值将被修改的字段
      *
-     * @return the name of the target field
+     * @return 目标字段的名称
      */
     public String targetField() {
         return fldname;
     }
 
     /**
-     * Returns an expression.
-     * Evaluating this expression for a record produces
-     * the value that will be stored in the record's target field.
+     * 返回一个表达式。
+     * 对记录求值此表达式将产生
+     * 将存储在记录目标字段中的值。
      *
-     * @return the target expression
+     * @return 目标表达式
      */
     public C_Expression newValue() {
         return newval;
     }
 
     /**
-     * Returns the predicate that describes which
-     * records should be modified.
+     * 返回描述哪些记录应该被修改的谓词。
      *
-     * @return the modification predicate
+     * @return 修改谓词
      */
     public A_Predicate pred() {
         return pred;
