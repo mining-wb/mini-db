@@ -6,9 +6,7 @@ import lombok.ToString;
 import java.util.List;
 
 /**
- * Data for the SQL <i>insert</i> statement.
- *
- * @author Edward Sciore
+ * SQL insert语句的数据
  */
 @ToString
 public class InsertData {

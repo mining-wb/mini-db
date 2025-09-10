@@ -6,10 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * ASCII Table Printer.
- * Reference: https://stackoverflow.com/a/39705794/1609570
- *
- * @author Arjun Sunil Kumar
+ * ASCII表格打印机
+ * 参考: https://stackoverflow.com/a/39705794/1609570
  */
 public class TablePrinter {
 

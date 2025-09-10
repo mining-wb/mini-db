@@ -3,9 +3,7 @@ package com.arjunsk.mini_db.server.a_frontend.common.domain.commands;
 import lombok.ToString;
 
 /**
- * The parser for the <i>create index</i> statement.
- *
- * @author Edward Sciore
+ * SQL create index语句的数据
  */
 @ToString
 public class CreateIndexData {

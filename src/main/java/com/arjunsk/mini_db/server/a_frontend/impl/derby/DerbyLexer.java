@@ -10,9 +10,7 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
- * The SimpleDB lexical analyzer.
- *
- * @author Edward Sciore
+ * SimpleDB词法分析器
  */
 public class DerbyLexer {
     private Collection<String> keywords;

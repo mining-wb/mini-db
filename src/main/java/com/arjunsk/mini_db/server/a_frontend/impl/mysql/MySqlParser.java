@@ -9,9 +9,7 @@ import org.apache.shardingsphere.sql.parser.autogen.MySQLStatementParser;
 import org.apache.shardingsphere.sql.parser.mysql.parser.MySQLLexer;
 
 /**
- * The ANTLR parser for MySQL Dialect with enhanced error handling.
- *
- * @author Arjun Sunil Kumar
+ * 支持增强错误处理的MySQL方言ANTLR解析器
  */
 public class MySqlParser implements IParser {
 

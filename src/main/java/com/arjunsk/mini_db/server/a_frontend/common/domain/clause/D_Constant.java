@@ -3,9 +3,7 @@ package com.arjunsk.mini_db.server.a_frontend.common.domain.clause;
 import java.io.Serializable;
 
 /**
- * The class that denotes values stored in the database.
- *
- * @author Edward Sciore
+ * 表示数据库中存储值的类
  */
 public class D_Constant implements Comparable<D_Constant> , Serializable {
     private static final long serialVersionUID = 1L;

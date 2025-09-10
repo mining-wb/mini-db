@@ -5,9 +5,7 @@ import com.arjunsk.mini_db.server.a_frontend.common.domain.clause.A_Predicate;
 import lombok.ToString;
 
 /**
- * Data for the SQL <i>update</i> statement.
- *
- * @author Edward Sciore
+ * SQL update语句的数据
  */
 @ToString
 public class ModifyData {

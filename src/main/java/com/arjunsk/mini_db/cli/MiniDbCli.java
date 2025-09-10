@@ -9,21 +9,19 @@ import com.arjunsk.mini_db.server.b_query_engine.impl.basic.BasicQueryEngine;
 import java.util.Scanner;
 
 /**
- * CLI Driver for accessing this database.
- *
- * @author Arjun Sunil Kumar
+ * 数据库访问的CLI驱动
  */
 public class MiniDbCli {
 
   public static void run(String[] args) {
-    // Create Database
+    // 创建数据库
     String dirname = (args.length == 0) ? "minidb" : args[0];
     IQueryEngine db = new BasicQueryEngine(dirname);
 
-    // Parse Queries
+    // 解析查询
     cliLoop(db);
 
-    // Close Database
+    // 关闭数据库
     db.close();
   }
 

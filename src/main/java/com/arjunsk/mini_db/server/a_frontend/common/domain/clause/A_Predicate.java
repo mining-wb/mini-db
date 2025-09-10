@@ -7,9 +7,7 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * A predicate is a Boolean combination of terms.
- *
- * @author Edward Sciore
+ * 谓词是项的布尔组合
  */
 public class A_Predicate {
     private List<B_Term> terms = new ArrayList<B_Term>();

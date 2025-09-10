@@ -4,9 +4,7 @@ import com.arjunsk.mini_db.server.d_storage_engine.RORecordScan;
 import com.arjunsk.mini_db.server.b_query_engine.common.catalog.table.TableDefinition;
 
 /**
- * The interface corresponding to SQL expressions.
- *
- * @author Edward Sciore
+ * 对应SQL表达式的接口
  */
 public class C_Expression {
     private D_Constant val = null;

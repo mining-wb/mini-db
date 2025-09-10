@@ -4,9 +4,7 @@ import com.arjunsk.mini_db.server.b_query_engine.common.catalog.table.TableDefin
 import lombok.ToString;
 
 /**
- * Data for the SQL <i>create table</i> statement.
- *
- * @author Edward Sciore
+ * SQL create table语句的数据
  */
 @ToString
 public class CreateTableData {

@@ -4,9 +4,7 @@ import com.arjunsk.mini_db.server.a_frontend.common.domain.clause.A_Predicate;
 import lombok.ToString;
 
 /**
- * Data for the SQL <i>delete</i> statement.
- *
- * @author Edward Sciore
+ * SQL delete语句的数据
  */
 @ToString
 public class DeleteData {

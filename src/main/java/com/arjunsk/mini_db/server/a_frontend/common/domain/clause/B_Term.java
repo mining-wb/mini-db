@@ -4,9 +4,7 @@ import com.arjunsk.mini_db.server.d_storage_engine.RORecordScan;
 import com.arjunsk.mini_db.server.b_query_engine.common.catalog.table.TableDefinition;
 
 /**
- * A term is a comparison between two expressions.
- *
- * @author Edward Sciore
+ * 项是两个表达式之间的比较
  */
 public class B_Term {
     private C_Expression lhs, rhs;

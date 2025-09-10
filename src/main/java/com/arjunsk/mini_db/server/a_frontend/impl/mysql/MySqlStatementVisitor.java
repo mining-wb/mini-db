@@ -14,9 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The ANTLR visitor class for Parsing SQL Statements.
- *
- * @author Arjun Sunil Kumar
+ * 用于解析SQL语句的ANTLR访问者类
  */
 public class MySqlStatementVisitor extends MySQLStatementBaseVisitor {
     private final MySQLStatementParser parser;

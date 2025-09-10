@@ -1,10 +1,7 @@
 package com.arjunsk.mini_db.server.a_frontend.common.exception;
 
 /**
- * A runtime exception indicating that the submitted query
- * has incorrect syntax.
- *
- * @author Edward Sciore
+ * 表示提交的查询语法错误的运行时异常
  */
 @SuppressWarnings("serial")
 public class BadSyntaxException extends RuntimeException {

@@ -6,9 +6,7 @@ import lombok.ToString;
 import java.util.List;
 
 /**
- * Data for the SQL <i>select</i> statement.
- *
- * @author Edward Sciore
+ * SQL select语句的数据
  */
 @ToString
 public class QueryData {
