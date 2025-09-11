@@ -1,27 +1,55 @@
 package com.arjunsk.mini_db.server.a_frontend.impl.mysql;
 
 import com.arjunsk.mini_db.server.a_frontend.common.domain.commands.QueryData;
+import com.arjunsk.mini_db.server.a_frontend.common.exception.BadSyntaxException;
 import com.arjunsk.mini_db.server.a_frontend.IParser;
-import org.antlr.v4.runtime.CharStreams;
-import org.antlr.v4.runtime.CommonTokenStream;
+import org.antlr.v4.runtime.*;
+import org.antlr.v4.runtime.misc.ParseCancellationException;
 import org.apache.shardingsphere.sql.parser.autogen.MySQLStatementParser;
 import org.apache.shardingsphere.sql.parser.mysql.parser.MySQLLexer;
 
 /**
- * The ANTLR parser for SQLite Dialect.
- *
- * @author Arjun Sunil Kumar
+ * 支持增强错误处理的MySQL方言ANTLR解析器
  */
 public class MySqlParser implements IParser {
 
     MySqlStatementVisitor sqlStatementVisitor;
 
     public MySqlParser(String sql) {
-        MySQLLexer lexer = new MySQLLexer(CharStreams.fromString(sql));
-        MySQLStatementParser parser = new MySQLStatementParser(new CommonTokenStream(lexer));
+        try {
+            // 验证输入SQL不为空
+            if (sql == null || sql.trim().isEmpty()) {
+                throw new BadSyntaxException("SQL语句不能为空");
+            }
 
-        sqlStatementVisitor = new MySqlStatementVisitor(parser);
-        sqlStatementVisitor.visit(parser.execute());
+            MySQLLexer lexer = new MySQLLexer(CharStreams.fromString(sql));
+            CommonTokenStream tokens = new CommonTokenStream(lexer);
+            MySQLStatementParser parser = new MySQLStatementParser(tokens);
+
+            // 添加错误监听器
+            parser.removeErrorListeners();
+            parser.addErrorListener(new ThrowingErrorListener());
+
+            sqlStatementVisitor = new MySqlStatementVisitor(parser);
+            sqlStatementVisitor.visit(parser.execute());
+            
+        } catch (ParseCancellationException e) {
+            throw new BadSyntaxException("SQL语法错误: " + e.getMessage());
+        } catch (Exception e) {
+            throw new BadSyntaxException("解析SQL时发生错误: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 自定义错误监听器，用于捕获语法错误
+     */
+    private static class ThrowingErrorListener extends BaseErrorListener {
+        @Override
+        public void syntaxError(Recognizer<?, ?> recognizer, Object offendingSymbol,
+                              int line, int charPositionInLine, String msg, RecognitionException e) {
+            String errorMsg = String.format("第%d行第%d列: %s", line, charPositionInLine, msg);
+            throw new ParseCancellationException(errorMsg);
+        }
     }
 
     @Override

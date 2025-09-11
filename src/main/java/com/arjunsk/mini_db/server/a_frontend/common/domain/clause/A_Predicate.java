@@ -7,44 +7,40 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * A predicate is a Boolean combination of terms.
- *
- * @author Edward Sciore
+ * 谓词是项的布尔组合
  */
 public class A_Predicate {
     private List<B_Term> terms = new ArrayList<B_Term>();
 
     /**
-     * Create an empty predicate, corresponding to "true".
+     * 创建一个空谓词，对应于"true"。
      */
     public A_Predicate() {
     }
 
     /**
-     * Create a predicate containing a single term.
+     * 创建一个包含单个项的谓词。
      *
-     * @param t the term
+     * @param t 项
      */
     public A_Predicate(B_Term t) {
         terms.add(t);
     }
 
     /**
-     * Modifies the predicate to be the conjunction of
-     * itself and the specified predicate.
+     * 修改谓词，使其成为自身和指定谓词的合取。
      *
-     * @param pred the other predicate
+     * @param pred 另一个谓词
      */
     public void conjoinWith(A_Predicate pred) {
         terms.addAll(pred.terms);
     }
 
     /**
-     * Returns true if the predicate evaluates to true
-     * with respect to the specified scan.
+     * 如果谓词在指定的扫描中求值为true，则返回true。
      *
-     * @param s the scan
-     * @return true if the predicate is true in the scan
+     * @param s 扫描器
+     * @return 如果谓词在扫描中为true则返回true
      */
     public boolean isSatisfied(RORecordScan s) {
         for (B_Term t : terms)

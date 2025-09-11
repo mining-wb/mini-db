@@ -11,12 +11,9 @@ import static java.sql.Types.INTEGER;
 import static java.sql.Types.VARCHAR;
 
 /**
- * The record schema of a table.
- * A schema contains the name and type of
- * each field of the table, as well as the length
- * of each varchar field.
- *
- * @author Edward Sciore, Arjun Sunil Kumar
+ * 表的记录模式。
+ * 模式包含表中每个字段的名称和类型，
+ * 以及每个varchar字段的长度。
  */
 @ToString
 public class TableDefinition {
@@ -24,14 +21,12 @@ public class TableDefinition {
     private final Map<String, FieldInfo> info = new HashMap<>();
 
     /**
-     * Add a field to the schema having a specified
-     * name, type, and length.
-     * If the field type is "integer", then the length
-     * value is irrelevant.
+     * 向模式添加具有指定名称、类型和长度的字段。
+     * 如果字段类型是"integer"，则长度值无关紧要。
      *
-     * @param fldname the name of the field
-     * @param type    the type of the field, according to the constants in simpledb.sql.types
-     * @param length  the conceptual length of a string field.
+     * @param fldname 字段名称
+     * @param type    字段类型，根据simpledb.sql.types中的常量
+     * @param length  字符串字段的概念长度
      */
     public void addField(String fldname, int type, int length) {
         fields.add(fldname);

@@ -6,9 +6,7 @@ import lombok.ToString;
 import java.util.List;
 
 /**
- * Data for the SQL <i>insert</i> statement.
- *
- * @author Edward Sciore
+ * SQL insert语句的数据
  */
 @ToString
 public class InsertData {
@@ -17,7 +15,7 @@ public class InsertData {
     private List<D_Constant> vals;
 
     /**
-     * Saves the table name and the field and value lists.
+     * 保存表名以及字段和值列表。
      */
     public InsertData(String tblname, List<String> flds, List<D_Constant> vals) {
         this.tblname = tblname;
@@ -26,30 +24,28 @@ public class InsertData {
     }
 
     /**
-     * Returns the name of the affected table.
+     * 返回受影响表的名称。
      *
-     * @return the name of the affected table
+     * @return 受影响表的名称
      */
     public String tableName() {
         return tblname;
     }
 
     /**
-     * Returns a list of fields for which
-     * values will be specified in the new record.
+     * 返回将在新记录中指定值的字段列表。
      *
-     * @return a list of field names
+     * @return 字段名列表
      */
     public List<String> fields() {
         return flds;
     }
 
     /**
-     * Returns a list of values for the specified fields.
-     * There is a one-one correspondence between this
-     * list of values and the list of fields.
+     * 返回指定字段的值列表。
+     * 此值列表与字段列表之间存在一一对应关系。
      *
-     * @return a list of Constant values.
+     * @return 常量值列表
      */
     public List<D_Constant> vals() {
         return vals;

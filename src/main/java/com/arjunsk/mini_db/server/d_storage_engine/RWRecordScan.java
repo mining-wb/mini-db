@@ -4,57 +4,54 @@ import com.arjunsk.mini_db.server.a_frontend.common.domain.clause.D_Constant;
 import com.arjunsk.mini_db.server.d_storage_engine.impl.data.heap.page.RecordKey;
 
 /**
- * The interface implemented by all updatable scans.
- *
- * @author Edward Sciore, Arjun Sunil Kumar
+ * 所有可更新扫描实现的接口。
  */
 public interface RWRecordScan extends RORecordScan {
     /**
-     * Modify the field value of the current record.
+     * 修改当前记录的字段值。
      *
-     * @param fldname the name of the field
-     * @param val     the new value, expressed as a Constant
+     * @param fldname 字段名
+     * @param val     新值，表示为常量
      */
     public void setVal(String fldname, D_Constant val);
 
     /**
-     * Modify the field value of the current record.
+     * 修改当前记录的字段值。
      *
-     * @param fldname the name of the field
-     * @param val     the new integer value
+     * @param fldname 字段名
+     * @param val     新的整数值
      */
     public void setInt(String fldname, int val);
 
     /**
-     * Modify the field value of the current record.
+     * 修改当前记录的字段值。
      *
-     * @param fldname the name of the field
-     * @param val     the new string value
+     * @param fldname 字段名
+     * @param val     新的字符串值
      */
     public void setString(String fldname, String val);
 
     /**
-     * Insert a new record somewhere in the scan.
+     * 在扫描中的某个位置插入新记录。
      */
     public void seekToInsertStart();
 
     /**
-     * Delete the current record from the scan.
+     * 从扫描中删除当前记录。
      */
     public void delete();
 
     /**
-     * Return the id of the current record.
+     * 返回当前记录的ID。
      *
-     * @return the id of the current record
+     * @return 当前记录的ID
      */
     public RecordKey getRid();
 
     /**
-     * Position the scan so that the current record has
-     * the specified id.
+     * 定位扫描，使当前记录具有指定的ID。
      *
-     * @param recordKey the id of the desired record
+     * @param recordKey 所需记录的ID
      */
     public void seekTo(RecordKey recordKey);
 }

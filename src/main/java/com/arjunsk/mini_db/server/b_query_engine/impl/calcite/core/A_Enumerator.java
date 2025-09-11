@@ -8,10 +8,7 @@ import com.arjunsk.mini_db.server.d_storage_engine.impl.data.heap.HeapRWRecordSc
 import org.apache.calcite.linq4j.Enumerator;
 
 /**
- * Enumerator connects with Catalog and StorageEngine ReadWrite Iterator, to create a calcite
- * readable iterator
- *
- * @author Arjun Sunil Kumar
+ * Enumerator连接目录和存储引擎读写迭代器，创建Calcite可读迭代器
  */
 class A_Enumerator implements Enumerator<Object[]> {
 

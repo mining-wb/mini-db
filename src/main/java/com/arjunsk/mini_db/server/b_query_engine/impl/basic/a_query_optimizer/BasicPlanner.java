@@ -10,9 +10,7 @@ import com.arjunsk.mini_db.server.d_storage_engine.common.transaction.Transactio
 
 
 /**
- * The composite planner handling Query and Update.
- *
- * @author Edward Sciore
+ * 处理查询和更新的复合计划器。
  */
 public class BasicPlanner {
     private final QueryPlanner queryPlanner;
@@ -39,6 +37,7 @@ public class BasicPlanner {
         else if (data instanceof ModifyData) return updatePlanner.executeModify((ModifyData) data, tx);
         else if (data instanceof CreateTableData) return updatePlanner.executeCreateTable((CreateTableData) data, tx);
         else if (data instanceof CreateIndexData) return updatePlanner.executeCreateIndex((CreateIndexData) data, tx);
+        else if (data instanceof DropTableData) return updatePlanner.executeDropTable((DropTableData) data, tx);
         else return 0;
     }
 

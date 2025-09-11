@@ -3,9 +3,7 @@ package com.arjunsk.mini_db.server.b_query_engine.common.dto;
 import java.util.List;
 
 /**
- * The DTO that is returned to the CLI Driver.
- *
- * @author Arjun Sunil Kumar
+ * 返回给CLI驱动程序的DTO。
  */
 public class TableDto {
 

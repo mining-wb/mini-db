@@ -10,10 +10,7 @@ import com.arjunsk.mini_db.server.d_storage_engine.RWIndexScan;
 import com.arjunsk.mini_db.server.d_storage_engine.impl.data.heap.HeapRWRecordScan;
 
 /**
- * The Plan class corresponding to the <i>indexselect</i>
- * relational algebra operator.
- *
- * @author Edward Sciore, Arjun Sunil Kumar
+ * 对应于<i>indexselect</i>关系代数操作符的计划类。
  */
 public class B_SelectWithIndexPlan implements Plan {
     private Plan p;
@@ -29,7 +26,7 @@ public class B_SelectWithIndexPlan implements Plan {
 
 
     public RORecordScan open() {
-        // throws an exception if p is not a tableplan.
+        // 如果p不是tableplan则抛出异常。
         HeapRWRecordScan scan = (HeapRWRecordScan) p.open();
         RWIndexScan idx = ii.open();
         return new A_SelectUsingIndex_RORecordScan(scan, idx, val);

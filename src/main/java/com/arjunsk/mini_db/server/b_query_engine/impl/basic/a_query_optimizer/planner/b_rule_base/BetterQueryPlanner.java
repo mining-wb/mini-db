@@ -16,9 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The Query Planner without Indexes.
- *
- * @author Edward Sciore, Arjun Sunil Kumar
+ * 不考虑索引的查询计划器。
  */
 public class BetterQueryPlanner implements QueryPlanner {
     private MetadataMgr mdm;
@@ -30,7 +28,7 @@ public class BetterQueryPlanner implements QueryPlanner {
 
     public Plan createPlan(QueryData data, Transaction tx) {
 
-        //TODO: issue with SELECT with Index and NonIndex field
+        // TODO: 使用索引和非索引字段的SELECT存在问题
         /*
         create table T2 ( A int, B varchar(9) );
         create index A_IDX on T2(A);
@@ -57,7 +55,7 @@ public class BetterQueryPlanner implements QueryPlanner {
 
         if (!indexFound) p = new B_SelectPlan(p, data.pred());
 
-        // Handle SELECT * - if fields list is empty, use all fields from table schema
+        // 处理SELECT * - 如果字段列表为空，使用表模式中的所有字段
         List<String> fields = data.fields();
         if (fields.isEmpty()) {
             fields = p.schema().fields();

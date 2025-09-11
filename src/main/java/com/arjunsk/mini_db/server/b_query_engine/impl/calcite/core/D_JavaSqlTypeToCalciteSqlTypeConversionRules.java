@@ -6,9 +6,7 @@ import java.util.Map;
 import org.apache.calcite.sql.type.SqlTypeName;
 
 /**
- * Mapping for Our Storage Engine Datatype and Calcite Data Type
- *
- * @author Arjun Sunil Kumar
+ * 我们的存储引擎数据类型和Calcite数据类型的映射
  */
 public class D_JavaSqlTypeToCalciteSqlTypeConversionRules {
 

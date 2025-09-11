@@ -12,9 +12,7 @@ import com.arjunsk.mini_db.server.b_query_engine.impl.basic.a_query_optimizer.pl
 import java.util.List;
 
 /**
- * The Query Planner without Indexes and cost considerations.
- *
- * @author Edward Sciore, Arjun Sunil Kumar
+ * 不考虑索引和成本的查询计划器。
  */
 public class BasicQueryPlanner implements QueryPlanner {
     private MetadataMgr mdm;
@@ -24,14 +22,14 @@ public class BasicQueryPlanner implements QueryPlanner {
     }
 
     public Plan createPlan(QueryData data, Transaction tx) {
-        //Step 1: Create the plan
+        // 步骤1：创建计划
         Plan p = new A_TablePlan(tx, data.table(), mdm);
 
-        //Step 3: Add a selection plan for the predicate
+        // 步骤3：为谓词添加选择计划
         p = new B_SelectPlan(p, data.pred());
 
-        //Step 4: Project on the field names
-        // Handle SELECT * - if fields list is empty, use all fields from table schema
+        // 步骤4：在字段名上进行投影
+        // 处理SELECT * - 如果字段列表为空，使用表模式中的所有字段
         List<String> fields = data.fields();
         if (fields.isEmpty()) {
             fields = p.schema().fields();

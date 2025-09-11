@@ -11,11 +11,9 @@ import com.arjunsk.mini_db.server.d_storage_engine.impl.index.bplustree.basic.Ba
 
 
 /**
- * The information about an index. This information is used by the query planner in order to
- * estimate the costs of using the index, and to obtain the layout of the index records. Its methods
- * are essentially the same as those of Plan.
- *
- * @author Edward Sciore
+ * 关于索引的信息。查询计划器使用此信息来
+ * 估计使用索引的成本，并获取索引记录的布局。
+ * 其方法本质上与Plan的方法相同。
  */
 public class IndexInfo {
 

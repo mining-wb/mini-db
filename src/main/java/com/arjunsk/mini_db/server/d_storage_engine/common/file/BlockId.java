@@ -6,6 +6,9 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 
+/**
+ * BlockId用作数据库文件中块的标识符。
+ */
 @Getter
 @EqualsAndHashCode
 @ToString

@@ -4,15 +4,18 @@ import java.nio.ByteBuffer;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 
-
-//定义页
+/**
+ * 页面是内存中的块（保存在存储中）
+ * <p>
+ * 页面包含ByteBuffer，即块中的数据。
+ */
 public class Page {
 
   public static Charset CHARSET = StandardCharsets.US_ASCII;
   private ByteBuffer bb;
   private boolean isReleased = false; // 页释放状态标记
 
-  // 创建页 - 默认4KB大小
+  // 用于创建数据缓冲区
   public Page(int blocksize) {
     bb = ByteBuffer.allocateDirect(blocksize);
   }
@@ -70,7 +73,7 @@ public class Page {
     setBytes(offset, b);
   }
 
-  // 重置位置为0
+  // 包私有方法，FileMgr需要
   ByteBuffer contents() {
     bb.position(0);
     return bb;

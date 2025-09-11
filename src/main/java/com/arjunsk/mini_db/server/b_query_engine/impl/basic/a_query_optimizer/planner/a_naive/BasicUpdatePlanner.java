@@ -14,9 +14,7 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * The Update Planner without Indexes and cost considerations.
- *
- * @author Edward Sciore, Arjun Sunil Kumar
+ * 不考虑索引和成本的更新计划器。
  */
 public class BasicUpdatePlanner implements UpdatePlanner {
     private MetadataMgr mdm;
@@ -40,7 +38,7 @@ public class BasicUpdatePlanner implements UpdatePlanner {
         RWRecordScan scan = (RWRecordScan) p.open();
         scan.seekToInsertStart();
         
-        // Handle INSERT without field names - use all table fields
+        // 处理没有字段名的INSERT - 使用所有表字段
         List<String> fields = data.fields();
         if (fields.isEmpty() && !data.vals().isEmpty()) {
             fields = p.schema().fields();
@@ -81,6 +79,17 @@ public class BasicUpdatePlanner implements UpdatePlanner {
         }
         us.close();
         return count;
+    }
+
+    public int executeDropTable(DropTableData data, Transaction tx) {
+        try {
+            mdm.dropTable(data.tableName(), tx);
+            System.out.println("表 '" + data.tableName() + "' 删除成功");
+            return 0;
+        } catch (Exception e) {
+            System.out.println("删除表 '" + data.tableName() + "' 失败: " + e.getMessage());
+            throw e;
+        }
     }
 
 

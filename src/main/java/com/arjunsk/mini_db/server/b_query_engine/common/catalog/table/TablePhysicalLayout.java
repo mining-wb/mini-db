@@ -9,11 +9,8 @@ import java.util.Map;
 import static java.sql.Types.INTEGER;
 
 /**
- * Description of the structure of a record.
- * It contains the name, type, length and offset of
- * each field of the table.
- *
- * @author Edward Sciore, Arjun Sunil Kumar
+ * 记录结构的描述。
+ * 它包含表中每个字段的名称、类型、长度和偏移量。
  */
 public class TablePhysicalLayout {
     private TableDefinition tableDefinition;
@@ -21,19 +18,16 @@ public class TablePhysicalLayout {
     private int slotsize;
 
     /**
-     * This constructor creates a Layout object from a schema.
-     * This constructor is used when a table
-     * is created. It determines the physical offset of
-     * each field within the record.
+     * 此构造函数从模式创建布局对象。
+     * 此构造函数在创建表时使用。它确定记录中每个字段的物理偏移量。
      *
-     * @param tblname     the name of the table
-     * @param tableDefinition the schema of the table's records
+     * @param tableDefinition 表记录的模式
      */
     public TablePhysicalLayout(TableDefinition tableDefinition) {
         this.tableDefinition = tableDefinition;
         offsets = new HashMap<>();
-        int pos = Integer.BYTES; // leave space for the empty/inuse flag
-        // [Inuse [0], A [1 Byte], B [5 Byte]
+        int pos = Integer.BYTES; // 为空/使用中标志留出空间
+        // [使用中 [0], A [1 字节], B [5 字节]
         for (String fldname : tableDefinition.fields()) {
             offsets.put(fldname, pos);
             pos += lengthInBytes(fldname);
@@ -42,14 +36,12 @@ public class TablePhysicalLayout {
     }
 
     /**
-     * Create a Layout object from the specified metadata.
-     * This constructor is used when the metadata
-     * is retrieved from the catalog.
+     * 从指定的元数据创建布局对象。
+     * 此构造函数在从目录检索元数据时使用。
      *
-     * @param tblname     the name of the table
-     * @param tableDefinition the schema of the table's records
-     * @param offsets     the already-calculated offsets of the fields within a record
-     * @param recordlen   the already-calculated length of each record
+     * @param tableDefinition 表记录的模式
+     * @param offsets         记录中字段的已计算偏移量
+     * @param slotsize        每个记录的已计算长度
      */
     public TablePhysicalLayout(TableDefinition tableDefinition, Map<String, Integer> offsets, int slotsize) {
         this.tableDefinition = tableDefinition;
@@ -58,28 +50,28 @@ public class TablePhysicalLayout {
     }
 
     /**
-     * Return the schema of the table's records
+     * 返回表记录的模式
      *
-     * @return the table's record schema
+     * @return 表的记录模式
      */
     public TableDefinition schema() {
         return tableDefinition;
     }
 
     /**
-     * Return the offset of a specified field within a record
+     * 返回记录中指定字段的偏移量
      *
-     * @param fldname the name of the field
-     * @return the offset of that field within a record
+     * @param fldname 字段名
+     * @return 该字段在记录中的偏移量
      */
     public int offset(String fldname) {
         return offsets.get(fldname);
     }
 
     /**
-     * Return the size of a slot, in bytes.
+     * 返回槽的大小，以字节为单位。
      *
-     * @return the size of a slot
+     * @return 槽的大小
      */
     public int slotSize() {
         return slotsize;

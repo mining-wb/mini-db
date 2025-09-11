@@ -18,9 +18,7 @@ import com.arjunsk.mini_db.server.b_query_engine.IQueryEngine;
 
 import java.io.File;
 /**
- * The ANTLR parser for SQLite Dialect.
- *
- * @author Edward Sciore, Arjun Sunil Kumar
+ * SQLite方言的ANTLR解析器。
  */
 public class BasicQueryEngine implements IQueryEngine {
     public static int BLOCK_SIZE = 4096; // Changed to 4KB as required
@@ -102,7 +100,7 @@ public class BasicQueryEngine implements IQueryEngine {
     }
 
     public void close() {
-        System.out.println("Shutting down");
+        System.out.println("正在关闭");
     }
 
     private Transaction newTx() {

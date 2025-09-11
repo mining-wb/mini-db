@@ -20,9 +20,7 @@ import java.util.Map;
 
 
 /**
- * The Update Planner with Indexes.
- *
- * @author Edward Sciore, Arjun Sunil Kumar
+ * 带索引的更新计划器。
  */
 public class BetterUpdatePlanner implements UpdatePlanner {
     private MetadataMgr mdm;
@@ -114,6 +112,9 @@ public class BetterUpdatePlanner implements UpdatePlanner {
         while (s.next()) {
             // first, update the record
             D_Constant newval = data.newValue().evaluate(s);
+            if (newval == null) {
+                throw new RuntimeException("表达式求值失败，无法更新字段: " + fldname);
+            }
             D_Constant oldval = s.getVal(fldname);
             s.setVal(data.targetField(), newval);
 
@@ -128,6 +129,17 @@ public class BetterUpdatePlanner implements UpdatePlanner {
         if (idx != null) idx.close();
         s.close();
         return count;
+    }
+
+    public int executeDropTable(DropTableData data, Transaction tx) {
+        try {
+            mdm.dropTable(data.tableName(), tx);
+            System.out.println("表 '" + data.tableName() + "' 删除成功");
+            return 0;
+        } catch (Exception e) {
+            System.out.println("删除表 '" + data.tableName() + "' 失败: " + e.getMessage());
+            throw e;
+        }
     }
 
 

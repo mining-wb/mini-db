@@ -27,12 +27,10 @@ import org.apache.calcite.schema.SchemaPlus;
 import org.apache.calcite.sql.type.SqlTypeName;
 
 /**
- * QueryEngine Implementation with Calcite Parser and Planner.
+ * 使用Calcite解析器和计划器的查询引擎实现。
  * <p>
- * NOTE: There is no Optimizer implemented. Also, Since ModifiableTable is not implemented in
- * {@link  B_Table}, we currently don't support DML operations.
- *
- * @author Arjun Sunil Kumar
+ * 注意：没有实现优化器。另外，由于在{@link  B_Table}中没有实现ModifiableTable，
+ * 我们目前不支持DML操作。
  */
 public class CalciteQueryEngine implements IQueryEngine {
 
@@ -48,14 +46,14 @@ public class CalciteQueryEngine implements IQueryEngine {
   @SneakyThrows
   public CalciteQueryEngine(String dirname) {
 
-    //1. Init MetaDataManager (Catalog)
+    //1. 初始化元数据管理器（目录）
     File dbDirectory = new File(dirname);
     fm = new FileMgr(dbDirectory, BLOCK_SIZE);
     Transaction tx1 = newTx();
     mdm = new MetadataMgr(fm.isNew(), tx1);
     tx1.commit();
 
-    // 4.a JDBC similar
+    // 4.a 类似JDBC
     Class.forName("org.apache.calcite.jdbc.Driver");
     Properties info = new Properties();
     info.setProperty("lex", "JAVA");
@@ -64,38 +62,38 @@ public class CalciteQueryEngine implements IQueryEngine {
 
 
   /**
-   * Use the Syntax:
+   * 使用语法：
    * <code>
    * select A,B from minidb.T1;
    * </code>
    */
   @SneakyThrows
   public TableDto doQuery(String sql) {
-    //2.a Get Table Layout
+    //2.a 获取表布局
     Transaction tx2 = newTx();
     TablePhysicalLayout tableLayout = mdm.getLayout(tableName, tx2);
 
-    // 2.b Create List<SqlType>
+    // 2.b 创建SqlType列表
     D_JavaSqlTypeToCalciteSqlTypeConversionRules dataTypeRules = D_JavaSqlTypeToCalciteSqlTypeConversionRules.instance();
     List<SqlTypeName> fieldTypes = tableLayout.schema().fields().stream()
         .map(e -> tableLayout.schema().type(e)).map(dataTypeRules::lookup)
         .collect(Collectors.toList());
 
-    // 2.c Create CalciteTable Object using fieldNames, fieldTypes etc
+    // 2.c 使用fieldNames、fieldTypes等创建CalciteTable对象
     B_Table calciteTable = new B_Table(tableName, tableLayout.schema().fields(), fieldTypes, tx2,
         mdm);
 
-    // 3. Create Schema for the CalciteTable
+    // 3. 为CalciteTable创建Schema
     C_Schema schema = new C_Schema(Collections.singletonMap(tableName, calciteTable));
 
-    // 4. Add schema to the SQL root schema
+    // 4. 将schema添加到SQL根schema
 
-    // 4.b Unwrap and add proxy
+    // 4.b 解包并添加代理
     CalciteConnection calciteConnection = connection.unwrap(CalciteConnection.class);
     SchemaPlus rootSchema = calciteConnection.getRootSchema();
     rootSchema.add(schemaName, schema);
 
-    // 5. Execute JDBC Query
+    // 5. 执行JDBC查询
     Statement statement = calciteConnection.createStatement();
     ResultSet rs = statement.executeQuery(sql);
 

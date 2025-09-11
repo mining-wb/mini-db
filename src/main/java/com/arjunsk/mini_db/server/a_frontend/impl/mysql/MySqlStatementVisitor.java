@@ -2,6 +2,7 @@ package com.arjunsk.mini_db.server.a_frontend.impl.mysql;
 
 
 import com.arjunsk.mini_db.server.a_frontend.common.domain.clause.A_Predicate;
+import com.arjunsk.mini_db.server.a_frontend.common.domain.clause.ArithmeticExpression;
 import com.arjunsk.mini_db.server.a_frontend.common.domain.clause.B_Term;
 import com.arjunsk.mini_db.server.a_frontend.common.domain.clause.C_Expression;
 import com.arjunsk.mini_db.server.a_frontend.common.domain.clause.D_Constant;
@@ -14,9 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The ANTLR visitor class for Parsing SQL Statements.
- *
- * @author Arjun Sunil Kumar
+ * 用于解析SQL语句的ANTLR访问者类
  */
 public class MySqlStatementVisitor extends MySQLStatementBaseVisitor {
     private final MySQLStatementParser parser;
@@ -102,6 +101,12 @@ public class MySqlStatementVisitor extends MySQLStatementBaseVisitor {
         return super.visitSelect(ctx);
     }
 
+    @Override
+    public Object visitDropTable(MySQLStatementParser.DropTableContext ctx) {
+        commandType = COMMAND_TYPE.DROP_TABLE;
+        return super.visitDropTable(ctx);
+    }
+
     // Command Attributes for Query & Delete
 
     @Override
@@ -128,14 +133,15 @@ public class MySqlStatementVisitor extends MySQLStatementBaseVisitor {
 
     @Override
     public Object visitExpr(MySQLStatementParser.ExprContext ctx) {
-        if (ctx.booleanPrimary() != null && ctx.booleanPrimary().comparisonOperator() != null && ctx.booleanPrimary().comparisonOperator() != null && ctx.booleanPrimary().comparisonOperator().getText().equals("=")) {
-            B_Term term = getTerm(ctx.booleanPrimary());
+        if (ctx.booleanPrimary() != null && ctx.booleanPrimary().comparisonOperator() != null) {
+            String operator = ctx.booleanPrimary().comparisonOperator().getText();
+            B_Term term = getTerm(ctx.booleanPrimary(), operator);
             predicate.conjoinWith(new A_Predicate(term));
         }
         return super.visitExpr(ctx);
     }
 
-    private B_Term getTerm(MySQLStatementParser.BooleanPrimaryContext term) {
+    private B_Term getTerm(MySQLStatementParser.BooleanPrimaryContext term, String operator) {
         MySQLStatementParser.BooleanPrimaryContext lhs = term.booleanPrimary();
         MySQLStatementParser.PredicateContext rhs = term.predicate();
 
@@ -151,7 +157,7 @@ public class MySqlStatementVisitor extends MySQLStatementBaseVisitor {
             rhsExp = new C_Expression(new D_Constant(rhs.getText()));
         }
 
-        return new B_Term(lhsExp, rhsExp);
+        return new B_Term(lhsExp, rhsExp, operator);
     }
 
     // Command Attributes for CreateIndex
@@ -177,7 +183,10 @@ public class MySqlStatementVisitor extends MySQLStatementBaseVisitor {
     @Override
     public Object visitNumberLiterals(MySQLStatementParser.NumberLiteralsContext ctx) {
         this.insertValues.add(new D_Constant(Integer.parseInt(ctx.getText())));
-        this.updateFieldValue = new C_Expression(new D_Constant(Integer.parseInt(ctx.getText())));
+        // 只有在UPDATE语句中且updateFieldValue还没有被设置时才设置
+        if (commandType == COMMAND_TYPE.MODIFY && this.updateFieldValue == null) {
+            this.updateFieldValue = new C_Expression(new D_Constant(Integer.parseInt(ctx.getText())));
+        }
 
         return super.visitNumberLiterals(ctx);
     }
@@ -185,7 +194,10 @@ public class MySqlStatementVisitor extends MySQLStatementBaseVisitor {
     @Override
     public Object visitStringLiterals(MySQLStatementParser.StringLiteralsContext ctx) {
         this.insertValues.add(new D_Constant(ctx.getText()));
-        this.updateFieldValue = new C_Expression(new D_Constant(ctx.getText()));
+        // 只有在UPDATE语句中且updateFieldValue还没有被设置时才设置
+        if (commandType == COMMAND_TYPE.MODIFY && this.updateFieldValue == null) {
+            this.updateFieldValue = new C_Expression(new D_Constant(ctx.getText()));
+        }
 
         return super.visitStringLiterals(ctx);
     }
@@ -194,6 +206,55 @@ public class MySqlStatementVisitor extends MySQLStatementBaseVisitor {
     @Override
     public Object visitAssignment(MySQLStatementParser.AssignmentContext ctx) {
         this.updateFieldName = ctx.columnRef().getText();
+        
+        // 简单处理：从赋值表达式的文本中解析值
+        String assignmentText = ctx.getText();
+        if (assignmentText.contains("=")) {
+            String valuePart = assignmentText.substring(assignmentText.indexOf("=") + 1).trim();
+            
+            // 处理简单的算术表达式，如 "age + 1"
+            if (valuePart.contains("+") && valuePart.contains(this.updateFieldName)) {
+                // 这是一个字段 + 常量的表达式
+                String[] parts = valuePart.split("\\+");
+                if (parts.length == 2) {
+                    String fieldPart = parts[0].trim();
+                    String constantPart = parts[1].trim();
+                    
+                    if (fieldPart.equals(this.updateFieldName)) {
+                        try {
+                            int constant = Integer.parseInt(constantPart);
+                            // 创建一个简单的算术表达式
+                            this.updateFieldValue = new ArithmeticExpression(
+                                new C_Expression(this.updateFieldName), 
+                                "+", 
+                                new C_Expression(new D_Constant(constant))
+                            );
+                        } catch (NumberFormatException e) {
+                            // 如果解析失败，使用默认值
+                            this.updateFieldValue = new C_Expression(new D_Constant(0));
+                        }
+                    } else {
+                        this.updateFieldValue = new C_Expression(new D_Constant(0));
+                    }
+                } else {
+                    this.updateFieldValue = new C_Expression(new D_Constant(0));
+                }
+            } else {
+                // 处理简单的常量赋值
+                try {
+                    int value = Integer.parseInt(valuePart);
+                    this.updateFieldValue = new C_Expression(new D_Constant(value));
+                } catch (NumberFormatException e) {
+                    // 可能是字符串值，去掉引号
+                    String stringValue = valuePart;
+                    if (stringValue.startsWith("'") && stringValue.endsWith("'")) {
+                        stringValue = stringValue.substring(1, stringValue.length() - 1);
+                    }
+                    this.updateFieldValue = new C_Expression(new D_Constant(stringValue));
+                }
+            }
+        }
+        
         return super.visitAssignment(ctx);
     }
 
@@ -236,12 +297,14 @@ public class MySqlStatementVisitor extends MySQLStatementBaseVisitor {
                 return new ModifyData(tableName, updateFieldName, updateFieldValue, predicate);
             case CREATE_TABLE:
                 return new CreateTableData(tableName, schema);
+            case DROP_TABLE:
+                return new DropTableData(tableName);
         }
         return new QueryData(selectFields, tableName, predicate);
     }
 
 
     enum COMMAND_TYPE {
-        QUERY, MODIFY, INSERT, DELETE, CREATE_TABLE, CREATE_INDEX
+        QUERY, MODIFY, INSERT, DELETE, CREATE_TABLE, CREATE_INDEX, DROP_TABLE
     }
 }

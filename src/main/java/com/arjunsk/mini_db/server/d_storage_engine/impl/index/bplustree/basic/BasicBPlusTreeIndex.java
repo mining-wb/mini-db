@@ -13,9 +13,7 @@ import com.arjunsk.mini_db.server.b_query_engine.common.catalog.table.TableDefin
 import static java.sql.Types.INTEGER;
 
 /**
- * A B-tree implementation of the Index interface.
- *
- * @author Edward Sciore
+ * 索引接口的B树实现。
  */
 public class BasicBPlusTreeIndex implements RWIndexScan {
     private Transaction tx;
@@ -27,7 +25,7 @@ public class BasicBPlusTreeIndex implements RWIndexScan {
 
     public BasicBPlusTreeIndex(Transaction tx, String idxname, TablePhysicalLayout leafRecordValueLayout) {
         this.tx = tx;
-        // deal with the leaves
+        // 处理叶子节点
         leaftbl = idxname + "leaf";
         this.leafRecordValueLayout = leafRecordValueLayout;
         if (tx.blockCount(leaftbl) == 0) {

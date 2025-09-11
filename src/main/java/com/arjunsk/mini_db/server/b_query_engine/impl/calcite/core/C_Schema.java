@@ -5,11 +5,9 @@ import org.apache.calcite.schema.Table;
 import org.apache.calcite.schema.impl.AbstractSchema;
 
 /**
- * Calcite Schema containing multiple table.
+ * 包含多个表的Calcite Schema。
  * <p>
- * This schema will be injected as Proxy to the JDBMs schema in connection.
- *
- * @author Arjun Sunil Kumar
+ * 此schema将作为代理注入到连接中的JDBMs schema。
  */
 public class C_Schema extends AbstractSchema {
 

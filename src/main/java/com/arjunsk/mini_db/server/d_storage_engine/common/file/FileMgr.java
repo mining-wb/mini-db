@@ -5,7 +5,11 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.RandomAccessFile;
 
-//文件管理器
+/**
+ * 文件管理器主要负责所有文件I/O操作。
+ * <p>
+ * 只接受块进行文件的读写操作。
+ */
 public class FileMgr {
 
   private final File dbDirectory;
@@ -18,7 +22,7 @@ public class FileMgr {
 
     isNew = !dbDirectory.exists();
 
-    // 若是新的，创建新目录
+    // 如果数据库是新的，创建目录
     if (isNew) {
       dbDirectory.mkdirs();
     }

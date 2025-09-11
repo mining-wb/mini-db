@@ -10,45 +10,42 @@ import java.util.Arrays;
 import java.util.Collection;
 
 /**
- * The SimpleDB lexical analyzer.
- *
- * @author Edward Sciore
+ * SimpleDB词法分析器
  */
 public class DerbyLexer {
     private Collection<String> keywords;
     private StreamTokenizer tok;
 
     /**
-     * Creates a new lexical analyzer for SQL statement s.
+     * 为SQL语句s创建新的词法分析器。
      *
-     * @param s the SQL statement
+     * @param s SQL语句
      */
     public DerbyLexer(String s) {
         initKeywords();
         tok = new StreamTokenizer(new StringReader(s));
-        tok.ordinaryChar('.');   //disallow "." in identifiers
-        tok.wordChars('_', '_'); //allow "_" in identifiers
-        tok.lowerCaseMode(true); //ids and keywords are converted
+        tok.ordinaryChar('.');   // 不允许标识符中的"."
+        tok.wordChars('_', '_'); // 允许标识符中的"_"
+        tok.lowerCaseMode(true); // 标识符和关键字被转换
         nextToken();
     }
 
-//Methods to check the status of the current token
+// 检查当前令牌状态的方法
 
     /**
-     * Returns true if the current token is
-     * the specified delimiter character.
+     * 如果当前令牌是指定的分隔符字符，则返回true。
      *
-     * @param d a character denoting the delimiter
-     * @return true if the delimiter is the current token
+     * @param d 表示分隔符的字符
+     * @return 如果分隔符是当前令牌则返回true
      */
     public boolean matchDelim(char d) {
         return d == (char) tok.ttype;
     }
 
     /**
-     * Returns true if the current token is an integer.
+     * 如果当前令牌是整数，则返回true。
      *
-     * @return true if the current token is an integer
+     * @return 如果当前令牌是整数则返回true
      */
     public boolean matchIntConstant() {
         return tok.ttype == StreamTokenizer.TT_NUMBER;
