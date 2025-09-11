@@ -19,4 +19,6 @@ public interface UpdatePlanner {
 
     int executeDelete(DeleteData data, Transaction tx);
 
+    int executeDropTable(DropTableData data, Transaction tx);
+
 }

@@ -51,6 +51,11 @@ public class TableMgr {
    * @param tx      the transaction creating the table
    */
   public void createTable(String tblname, TableDefinition sch, Transaction tx) {
+    // 检查表是否已存在
+    if (tableExists(tblname, tx)) {
+      throw new RuntimeException("表 '" + tblname + "' 已存在");
+    }
+    
     TablePhysicalLayout recordValueLayout = new TablePhysicalLayout(sch);
 
     HeapRWRecordScan tcat = new HeapRWRecordScan(tx, "minidb_tables", tcatRecordValueLayout);
@@ -69,6 +74,73 @@ public class TableMgr {
       fcat.setInt("offset", recordValueLayout.offset(fldname));
     }
     fcat.close();
+  }
+
+  /**
+   * 检查表是否存在
+   *
+   * @param tblname 表名
+   * @param tx      事务
+   * @return 如果表存在返回true，否则返回false
+   */
+  public boolean tableExists(String tblname, Transaction tx) {
+    HeapRWRecordScan tcat = new HeapRWRecordScan(tx, "minidb_tables", tcatRecordValueLayout);
+    while (tcat.next()) {
+      if (tcat.getString("tblname").equals(tblname)) {
+        tcat.close();
+        return true;
+      }
+    }
+    tcat.close();
+    return false;
+  }
+
+  /**
+   * 删除指定的表
+   *
+   * @param tblname 要删除的表名
+   * @param tx      事务
+   */
+  public void dropTable(String tblname, Transaction tx) {
+    // 检查表是否存在
+    if (!tableExists(tblname, tx)) {
+      throw new RuntimeException("表 '" + tblname + "' 不存在");
+    }
+
+    // 从minidb_tables表中删除表记录
+    HeapRWRecordScan tcat = new HeapRWRecordScan(tx, "minidb_tables", tcatRecordValueLayout);
+    while (tcat.next()) {
+      if (tcat.getString("tblname").equals(tblname)) {
+        tcat.delete();
+        break;
+      }
+    }
+    tcat.close();
+
+    // 从minidb_columns表中删除所有字段记录
+    HeapRWRecordScan fcat = new HeapRWRecordScan(tx, "minidb_columns", fcatRecordValueLayout);
+    while (fcat.next()) {
+      if (fcat.getString("tblname").equals(tblname)) {
+        fcat.delete();
+      }
+    }
+    fcat.close();
+
+    // 删除实际的数据文件
+    try {
+      java.io.File dataFile = new java.io.File("minidb/" + tblname + ".tbl");
+      if (dataFile.exists()) {
+        if (dataFile.delete()) {
+          System.out.println("数据文件 '" + tblname + ".tbl' 已删除");
+        } else {
+          System.out.println("警告：无法删除数据文件 '" + tblname + ".tbl'");
+        }
+      }
+    } catch (Exception e) {
+      System.out.println("删除数据文件时发生错误: " + e.getMessage());
+    }
+
+    System.out.println("表 '" + tblname + "' 的元数据和数据文件已删除");
   }
 
   /**

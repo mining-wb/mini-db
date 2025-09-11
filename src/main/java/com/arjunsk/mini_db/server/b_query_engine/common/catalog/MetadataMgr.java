@@ -29,6 +29,10 @@ public class MetadataMgr {
         tblmgr.createTable(tblname, sch, tx);
     }
 
+    public void dropTable(String tblname, Transaction tx) {
+        tblmgr.dropTable(tblname, tx);
+    }
+
     public TablePhysicalLayout getLayout(String tblname, Transaction tx) {
         return tblmgr.getLayout(tblname, tx);
     }
