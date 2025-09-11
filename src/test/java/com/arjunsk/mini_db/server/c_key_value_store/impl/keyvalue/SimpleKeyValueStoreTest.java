@@ -30,7 +30,7 @@ public class SimpleKeyValueStoreTest {
     void setUp() {
         fileMgr = new FileMgr(tempDir, BLOCK_SIZE);
         bufferMgr = new BufferMgr(fileMgr, MAX_BUFFERS);
-        tx = new Transaction(fileMgr, bufferMgr);
+        tx = new Transaction(fileMgr);
         kvStore = new SimpleKeyValueStore(tx, "test_store");
     }
     
@@ -129,7 +129,7 @@ public class SimpleKeyValueStoreTest {
         tx.commit(); // 确保数据写入磁盘
         
         // 模拟重启 - 创建新的存储实例
-        Transaction newTx = new Transaction(fileMgr, bufferMgr);
+        Transaction newTx = new Transaction(fileMgr);
         SimpleKeyValueStore newKvStore = new SimpleKeyValueStore(newTx, "test_store");
         
         // 验证数据仍然存在
@@ -153,7 +153,7 @@ public class SimpleKeyValueStoreTest {
         tx.commit();
         
         // 重启后验证
-        Transaction newTx = new Transaction(fileMgr, bufferMgr);
+        Transaction newTx = new Transaction(fileMgr);
         SimpleKeyValueStore newKvStore = new SimpleKeyValueStore(newTx, "test_store");
         
         assertEquals("updatedValue1", newKvStore.get("key1"));

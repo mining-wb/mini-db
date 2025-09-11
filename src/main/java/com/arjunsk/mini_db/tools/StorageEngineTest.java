@@ -183,7 +183,7 @@ public class StorageEngineTest {
         File dbDir = new File(TEST_DB_DIR);
         FileMgr fm = new FileMgr(dbDir, BLOCK_SIZE);
         BufferMgr bm = new BufferMgr(fm, BUFFER_SIZE);
-        Transaction tx = new Transaction(fm, bm);
+        Transaction tx = new Transaction(fm);
         
         System.out.println("✓ 创建事务管理器");
         
@@ -218,7 +218,7 @@ public class StorageEngineTest {
         tx.unpin(block);
         
         // 验证提交后数据持久化
-        Transaction newTx = new Transaction(fm, bm);
+        Transaction newTx = new Transaction(fm);
         newTx.pin(block);
         int persistedInt = newTx.getInt(block, 0);
         String persistedString = newTx.getString(block, 4);
@@ -245,7 +245,7 @@ public class StorageEngineTest {
         File dbDir = new File(TEST_DB_DIR);
         FileMgr fm = new FileMgr(dbDir, BLOCK_SIZE);
         BufferMgr bm = new BufferMgr(fm, BUFFER_SIZE);
-        Transaction tx = new Transaction(fm, bm);
+        Transaction tx = new Transaction(fm);
         
         String testFile = "performance_test.tbl";
         int testCount = 1000;
@@ -316,7 +316,7 @@ public class StorageEngineTest {
         FileMgr fm = new FileMgr(dbDir, BLOCK_SIZE);
         // 使用较小的缓存大小来触发替换
         BufferMgr bm = new BufferMgr(fm, 3);
-        Transaction tx = new Transaction(fm, bm);
+        Transaction tx = new Transaction(fm);
         
         String testFile = "lru_test.tbl";
         
@@ -391,7 +391,7 @@ public class StorageEngineTest {
         String testFile = "concurrent_test.tbl";
         
         // 创建共享的测试块
-        Transaction setupTx = new Transaction(fm, bm);
+        Transaction setupTx = new Transaction(fm);
         BlockId sharedBlock = setupTx.append(testFile);
         setupTx.pin(sharedBlock);
         setupTx.setInt(sharedBlock, 0, 0);  // 初始值为0
@@ -410,7 +410,7 @@ public class StorageEngineTest {
         for (int i = 0; i < threadCount; i++) {
             final int threadId = i;
             threads[i] = new Thread(() -> {
-                Transaction tx = new Transaction(fm, bm);
+                Transaction tx = new Transaction(fm);
                 
                 for (int j = 0; j < operationsPerThread; j++) {
                     try {
@@ -460,7 +460,7 @@ public class StorageEngineTest {
         long endTime = System.currentTimeMillis();
         
         // 验证最终结果
-        Transaction verifyTx = new Transaction(fm, bm);
+        Transaction verifyTx = new Transaction(fm);
         verifyTx.pin(sharedBlock);
         int finalValue = verifyTx.getInt(sharedBlock, 0);
         verifyTx.unpin(sharedBlock);

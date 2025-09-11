@@ -62,19 +62,28 @@ public class SimpleKeyValueStore implements KeyValueStore {
             int blockCount = tx.blockCount(fileName);
             for (int i = 0; i < blockCount; i++) {
                 BlockId blockId = new BlockId(fileName, i);
-                Page page = tx.getPage(blockId);
                 
-                // 读取页面中的键值对数量
-                int pairCount = page.getInt(0);
+                // 使用Transaction的方法读取页面中的键值对数量
+                int pairCount = tx.getInt(blockId, 0);
                 int offset = 4;
                 
-                for (int j = 0; j < pairCount && offset < page.capacity() - 8; j++) {
+                for (int j = 0; j < pairCount && offset < tx.blockSize() - 8; j++) {
                     try {
-                        String key = page.getString(offset);
+                        // 读取键的长度
+                        int keyLength = tx.getInt(blockId, offset);
+                        offset += 4;
+                        
+                        // 读取键的值
+                        String key = tx.getString(blockId, offset);
                         offset += Page.maxBytesRequiredForString(key.length());
                         
-                        if (offset < page.capacity() - 4) {
-                            String value = page.getString(offset);
+                        if (offset < tx.blockSize() - 4) {
+                            // 读取值的长度
+                            int valueLength = tx.getInt(blockId, offset);
+                            offset += 4;
+                            
+                            // 读取值的值
+                            String value = tx.getString(blockId, offset);
                             offset += Page.maxBytesRequiredForString(value.length());
                             cache.put(key, value);
                         }
@@ -94,12 +103,17 @@ public class SimpleKeyValueStore implements KeyValueStore {
      */
     private synchronized void persistToDisk() {
         try {
-            // 清空现有文件内容，重新写入所有数据
-            BlockId blockId = new BlockId(fileName, 0);
-            Page page = new Page(tx.blockSize());
+            // 确保块存在
+            if (tx.blockCount(fileName) == 0) {
+                tx.append(fileName);
+            }
             
+            BlockId blockId = new BlockId(fileName, 0);
             int offset = 4; // 预留4字节存储键值对数量
             int pairCount = 0;
+            
+            // 先写入键值对数量（初始为0）
+            tx.setInt(blockId, 0, 0);
             
             for (Map.Entry<String, String> entry : cache.entrySet()) {
                 String key = entry.getKey();
@@ -109,29 +123,30 @@ public class SimpleKeyValueStore implements KeyValueStore {
                 int valueSize = Page.maxBytesRequiredForString(value.length());
                 
                 // 检查是否有足够空间
-                if (offset + keySize + valueSize > page.capacity()) {
+                if (offset + keySize + valueSize > tx.blockSize()) {
                     break; // 页面空间不足，简化处理
                 }
                 
-                page.setString(offset, key);
+                // 写入键的长度
+                tx.setInt(blockId, offset, key.length());
+                offset += 4;
+                
+                // 写入键的值
+                tx.setString(blockId, offset, key);
                 offset += keySize;
-                page.setString(offset, value);
+                
+                // 写入值的长度
+                tx.setInt(blockId, offset, value.length());
+                offset += 4;
+                
+                // 写入值的值
+                tx.setString(blockId, offset, value);
                 offset += valueSize;
                 pairCount++;
             }
             
-            // 写入键值对数量
-            page.setInt(0, pairCount);
-            
-            // 确保块存在
-            if (tx.blockCount(fileName) == 0) {
-                tx.append(fileName);
-            }
-            
-            // 写入页面
-            tx.pin(blockId);
-            page.copyTo(tx.getPage(blockId));
-            tx.setInt(blockId, 0, pairCount); // 触发脏页标记
+            // 更新键值对数量
+            tx.setInt(blockId, 0, pairCount);
             
         } catch (Exception e) {
             // 持久化失败，但不影响内存操作

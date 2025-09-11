@@ -105,7 +105,7 @@ public class BasicStorageEngine implements StorageEngine {
     
     @Override
     public Transaction beginTransaction() {
-        return new Transaction(fileMgr, bufferMgr);
+        return new Transaction(fileMgr);
     }
     
     @Override

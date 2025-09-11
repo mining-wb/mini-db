@@ -104,7 +104,7 @@ public class BasicQueryEngine implements IQueryEngine {
     }
 
     private Transaction newTx() {
-        return new Transaction(fm, bm);
+        return new Transaction(fm);
     }
 
     public FileMgr fileMgr() {

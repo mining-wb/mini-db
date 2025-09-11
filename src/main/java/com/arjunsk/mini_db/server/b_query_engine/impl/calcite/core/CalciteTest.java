@@ -96,7 +96,7 @@ public class CalciteTest {
   }
 
   private Transaction newTx() {
-    return new Transaction(fm, bm);
+    return new Transaction(fm);
   }
 
   public static void main(String[] args) throws SQLException, ClassNotFoundException {

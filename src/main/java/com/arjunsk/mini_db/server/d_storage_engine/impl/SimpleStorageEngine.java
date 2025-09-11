@@ -104,12 +104,12 @@ public class SimpleStorageEngine implements StorageEngine {
     public Transaction beginTransaction() {
         // 需要传递具体的BufferMgr实例给Transaction
         if (bufferManager instanceof BufferMgr) {
-            return new Transaction(fileMgr, (BufferMgr) bufferManager);
+            return new Transaction(fileMgr);
         } else if (bufferManager instanceof FIFOBufferMgr) {
             // 为了兼容现有Transaction类，创建一个适配器或临时方案
             // 这里简化处理，使用默认LRU BufferMgr
             BufferMgr tempBufferMgr = new BufferMgr(fileMgr, maxBuffers);
-            return new Transaction(fileMgr, tempBufferMgr);
+            return new Transaction(fileMgr);
         } else {
             throw new UnsupportedOperationException("不支持的缓存管理器类型");
         }

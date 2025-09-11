@@ -72,7 +72,7 @@ public class KeyValueStoreTest {
         File dbDir = new File(TEST_DB_DIR);
         FileMgr fm = new FileMgr(dbDir, BLOCK_SIZE);
         BufferMgr bm = new BufferMgr(fm, BUFFER_SIZE);
-        Transaction tx = new Transaction(fm, bm);
+        Transaction tx = new Transaction(fm);
         
         return new SimpleKeyValueStore(tx, storeName);
     }

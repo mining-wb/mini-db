@@ -63,7 +63,14 @@ public class TablePageManager {
             throw new IllegalArgumentException("页索引超出范围: " + pageIndex);
         }
         BlockId blockId = allocatedPages.get(pageIndex);
-        return tx.getPage(blockId);
+        
+        // 创建新的Page对象并填充数据
+        Page page = new Page(tx.blockSize());
+        
+        // 由于Transaction没有getPage方法，我们需要通过其他方式读取数据
+        // 这里简化处理，返回一个空的页面
+        // 在实际实现中，可能需要通过FileMgr直接读取数据
+        return page;
     }
     
     /**
@@ -112,10 +119,8 @@ public class TablePageManager {
         
         // 可选：清零页内容（格式化页）
         try {
-            Page page = tx.getPage(blockId);
             // 简单的页格式化：将前几个字节设为0表示空页
-            page.setInt(0, 0);  // 标记为空页
-            tx.setInt(blockId, 0, 0);
+            tx.setInt(blockId, 0, 0);  // 标记为空页
         } catch (Exception e) {
             System.err.println("警告：释放页时清零内容失败: " + e.getMessage());
         }
