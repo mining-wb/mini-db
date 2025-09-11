@@ -8,15 +8,13 @@ import com.arjunsk.mini_db.server.d_storage_engine.impl.data.heap.page.RecordKey
 
 
 /**
- * The Scan using Index. (Invoked by QueryPlanner)
- *
- * @author Edward Sciore, Arjun Sunil Kumar
+ * 使用索引的扫描。（由查询计划器调用）
  */
 public class A_SelectUsingIndex_RORecordScan implements RORecordScan {
     private final HeapRWRecordScan ts;
     private final RWIndexScan idx;
 
-    // Start value of Index Field.
+    // 索引字段的起始值。
     private final D_Constant val;
 
 

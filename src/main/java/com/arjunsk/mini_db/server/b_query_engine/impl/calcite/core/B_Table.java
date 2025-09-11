@@ -19,9 +19,7 @@ import org.apache.calcite.schema.impl.AbstractTable;
 import org.apache.calcite.sql.type.SqlTypeName;
 
 /**
- * Calcite Table build using Enumerator
- *
- * @author Arjun Sunil Kumar
+ * 使用Enumerator构建的Calcite表
  */
 public class B_Table extends AbstractTable implements ScannableTable {//, ModifiableTable {
 
@@ -47,7 +45,7 @@ public class B_Table extends AbstractTable implements ScannableTable {//, Modifi
 
   @Override
   public RelDataType getRowType(RelDataTypeFactory typeFactory) {
-    // singleton pattern
+    // 单例模式
     if (rowType == null) {
       List<RelDataTypeField> fields = new ArrayList<>(fieldNames.size());
 

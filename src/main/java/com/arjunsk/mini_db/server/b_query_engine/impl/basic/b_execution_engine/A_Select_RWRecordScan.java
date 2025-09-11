@@ -10,10 +10,8 @@ import com.arjunsk.mini_db.server.d_storage_engine.common.transaction.Transactio
 import com.arjunsk.mini_db.server.d_storage_engine.impl.data.heap.page.RecordKey;
 
 /**
- * The scan class corresponding to the <i>select</i> relational algebra operator. All methods except
- * next delegate their work to the underlying scan.
- *
- * @author Edward Sciore
+ * 对应于<i>select</i>关系代数操作符的扫描类。除了next方法外，
+ * 所有方法都将工作委托给底层扫描。
  */
 public class A_Select_RWRecordScan implements RWRecordScan {
 
@@ -21,17 +19,17 @@ public class A_Select_RWRecordScan implements RWRecordScan {
   private A_Predicate pred;
 
   /**
-   * Create a select scan having the specified underlying scan and predicate.
+   * 创建具有指定底层扫描和谓词的选择扫描。
    *
-   * @param s    the scan of the underlying query
-   * @param pred the selection predicate
+   * @param s    底层查询的扫描
+   * @param pred 选择谓词
    */
   public A_Select_RWRecordScan(RORecordScan s, A_Predicate pred) {
     this.s = s;
     this.pred = pred;
   }
 
-  // Scan methods
+  // 扫描方法
 
   public void seekToQueryStart() {
     s.seekToQueryStart();
@@ -66,10 +64,10 @@ public class A_Select_RWRecordScan implements RWRecordScan {
     s.close();
   }
 
-  //--------------- RWDataRecordScan Methods
+  //--------------- 读写数据记录扫描方法
 
   /**
-   * Usage
+   * 用法
    * {@link
    * BetterUpdatePlanner#executeModify(ModifyData,
    * Transaction)}
