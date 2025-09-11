@@ -7,9 +7,7 @@ import lombok.Getter;
 import lombok.ToString;
 
 /**
- * The BlockId is used as an identifier to the Block in a db file.
- *
- * @author Edward Sciore, Arjun Sunil Kumar
+ * BlockId用作数据库文件中块的标识符。
  */
 @Getter
 @EqualsAndHashCode

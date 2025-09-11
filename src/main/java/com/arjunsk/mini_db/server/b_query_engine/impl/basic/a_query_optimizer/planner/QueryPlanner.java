@@ -6,9 +6,7 @@ import com.arjunsk.mini_db.server.b_query_engine.impl.basic.a_query_optimizer.pl
 
 
 /**
- * The Query Planner
- *
- * @author Edward Sciore
+ * 查询计划器
  */
 public interface QueryPlanner {
 

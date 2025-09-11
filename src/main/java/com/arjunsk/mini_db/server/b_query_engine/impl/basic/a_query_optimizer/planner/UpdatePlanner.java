@@ -5,9 +5,7 @@ import com.arjunsk.mini_db.server.d_storage_engine.common.transaction.Transactio
 
 
 /**
- * The Update Planner
- *
- * @author Edward Sciore
+ * 更新计划器
  */
 public interface UpdatePlanner {
 

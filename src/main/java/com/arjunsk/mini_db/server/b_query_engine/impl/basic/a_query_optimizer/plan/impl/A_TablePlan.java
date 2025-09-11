@@ -10,9 +10,7 @@ import com.arjunsk.mini_db.server.d_storage_engine.common.transaction.Transactio
 import com.arjunsk.mini_db.server.d_storage_engine.impl.data.heap.HeapRWRecordScan;
 
 /**
- * The Plan class corresponding to a table.
- *
- * @author Edward Sciore
+ * 对应于表的计划类。
  */
 public class A_TablePlan implements Plan {
 

@@ -8,11 +8,9 @@ import com.arjunsk.mini_db.server.b_query_engine.common.catalog.table.TablePhysi
 import com.arjunsk.mini_db.server.d_storage_engine.common.transaction.Transaction;
 
 /**
- * Page (Block) containing multiple records.
+ * 包含多个记录的页面（块）。
  * <p>
- * Here we know the entries of a page as records, due to the knowledge of {@link TablePhysicalLayout}
- *
- * @author Edward Sciore, Arjun Sunil Kumar
+ * 由于了解{@link TablePhysicalLayout}，我们知道页面的条目是记录
  */
 public class HeapRecordPageImpl {
 

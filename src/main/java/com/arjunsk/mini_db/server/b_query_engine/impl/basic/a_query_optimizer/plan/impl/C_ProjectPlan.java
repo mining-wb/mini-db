@@ -8,9 +8,7 @@ import com.arjunsk.mini_db.server.b_query_engine.impl.basic.a_query_optimizer.pl
 import java.util.List;
 
 /**
- * Projection - Subset of columns.
- *
- * @author Edward Sciore, Arjun Sunil Kumar
+ * 投影 - 列的子集。
  */
 public class C_ProjectPlan implements Plan {
     private Plan p;

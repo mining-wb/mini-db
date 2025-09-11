@@ -3,20 +3,18 @@ package com.arjunsk.mini_db.server.d_storage_engine.impl.index.bplustree.basic.c
 import com.arjunsk.mini_db.server.a_frontend.common.domain.clause.D_Constant;
 
 /**
- * A directory entry has two components: the number of the child block,
- * and the dataval of the first record in that block.
- *
- * @author Edward Sciore
+ * 目录条目有两个组件：子块号，
+ * 以及该块中第一条记录的数据值。
  */
 public class DirEntry {
     private D_Constant dataval;
     private int blocknum;
 
     /**
-     * Creates a new entry for the specified dataval and block number.
+     * 为指定的数据值和块号创建新条目。
      *
-     * @param dataval  the dataval
-     * @param blocknum the block number
+     * @param dataval  数据值
+     * @param blocknum 块号
      */
     public DirEntry(D_Constant dataval, int blocknum) {
         this.dataval = dataval;
@@ -24,18 +22,18 @@ public class DirEntry {
     }
 
     /**
-     * Returns the dataval component of the entry
+     * 返回条目的数据值组件
      *
-     * @return the dataval component of the entry
+     * @return 条目的数据值组件
      */
     public D_Constant dataVal() {
         return dataval;
     }
 
     /**
-     * Returns the block number component of the entry
+     * 返回条目的块号组件
      *
-     * @return the block number component of the entry
+     * @return 条目的块号组件
      */
     public int blockNumber() {
         return blocknum;

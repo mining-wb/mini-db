@@ -6,11 +6,9 @@ import java.io.IOException;
 import java.io.RandomAccessFile;
 
 /**
- * The File Manager is mainly responsible for all file IO.
+ * 文件管理器主要负责所有文件I/O操作。
  * <p>
- * Accepts only Blocks for R/W to the File.
- *
- * @author Edward Sciore
+ * 只接受块进行文件的读写操作。
  */
 public class FileMgr {
 
@@ -24,7 +22,7 @@ public class FileMgr {
 
     isNew = !dbDirectory.exists();
 
-    // create the directory if the database is new
+    // 如果数据库是新的，创建目录
     if (isNew) {
       dbDirectory.mkdirs();
     }

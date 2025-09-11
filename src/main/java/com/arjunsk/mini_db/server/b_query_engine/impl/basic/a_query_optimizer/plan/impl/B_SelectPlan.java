@@ -7,10 +7,7 @@ import com.arjunsk.mini_db.server.d_storage_engine.RORecordScan;
 import com.arjunsk.mini_db.server.b_query_engine.impl.basic.a_query_optimizer.plan.Plan;
 
 /**
- * The Plan class corresponding to the <i>select</i>
- * relational algebra operator.
- *
- * @author Edward Sciore
+ * 对应于<i>select</i>关系代数操作符的计划类。
  */
 public class B_SelectPlan implements Plan {
     private Plan p;

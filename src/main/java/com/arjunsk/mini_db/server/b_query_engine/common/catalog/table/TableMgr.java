@@ -7,23 +7,21 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The table manager. There are methods to create a table, save the metadata in the catalog, and
- * obtain the metadata of a previously-created table.
- *
- * @author Edward Sciore
+ * 表管理器。提供创建表、在目录中保存元数据，
+ * 以及获取先前创建的表的元数据的方法。
  */
 public class TableMgr {
 
-  // The max characters a tablename or fieldname can have.
+  // 表名或字段名可以拥有的最大字符数。
   public static final int MAX_NAME = 16;
   private TablePhysicalLayout tcatRecordValueLayout, fcatRecordValueLayout;
 
   /**
-   * Create a new catalog manager for the database system. If the database is new, the two catalog
-   * tables are created.
+   * 为数据库系统创建新的目录管理器。如果数据库是新的，
+   * 则创建两个目录表。
    *
-   * @param isNew has the value true if the database is new
-   * @param tx    the startup transaction
+   * @param isNew 如果数据库是新的则值为true
+   * @param tx    启动事务
    */
   public TableMgr(boolean isNew, Transaction tx) {
     TableDefinition tcatTableDefinition = new TableDefinition();

@@ -7,7 +7,6 @@ import java.util.List;
 
 /**
  * ASCII表格打印机
- * 参考: https://stackoverflow.com/a/39705794/1609570
  */
 public class TablePrinter {
 
