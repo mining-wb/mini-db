@@ -179,4 +179,88 @@ public class TableMgr {
     fcat.close();
     return new TablePhysicalLayout(sch, offsets, size);
   }
+
+  /**
+   * 向现有表添加新列
+   *
+   * @param tblname     表名
+   * @param columnName  新列名
+   * @param columnType  新列类型 ("int" 或 "varchar")
+   * @param columnLength 新列长度（仅对varchar有效）
+   * @param tx          事务
+   */
+  public void addColumn(String tblname, String columnName, String columnType, int columnLength, Transaction tx) {
+    // 检查表是否存在
+    if (!tableExists(tblname, tx)) {
+      throw new RuntimeException("表 '" + tblname + "' 不存在");
+    }
+
+    // 检查列是否已存在
+    if (columnExists(tblname, columnName, tx)) {
+      throw new RuntimeException("列 '" + columnName + "' 在表 '" + tblname + "' 中已存在");
+    }
+
+    // 获取当前表的布局
+    TablePhysicalLayout currentLayout = getLayout(tblname, tx);
+    
+    // 计算新列的偏移量
+    int newOffset = currentLayout.slotSize();
+    
+    // 确定列类型和长度
+    int type;
+    int length;
+    if ("int".equalsIgnoreCase(columnType)) {
+      type = 4; // 假设4表示int类型
+      length = 4;
+    } else if ("varchar".equalsIgnoreCase(columnType)) {
+      type = 12; // 假设12表示varchar类型
+      length = columnLength;
+    } else {
+      throw new RuntimeException("不支持的列类型: " + columnType);
+    }
+
+    // 在minidb_columns表中添加新列记录
+    HeapRWRecordScan fcat = new HeapRWRecordScan(tx, "minidb_columns", fcatRecordValueLayout);
+    fcat.seekToInsertStart();
+    fcat.setString("tblname", tblname);
+    fcat.setString("fldname", columnName);
+    fcat.setInt("type", type);
+    fcat.setInt("length", length);
+    fcat.setInt("offset", newOffset);
+    fcat.close();
+
+    // 更新表的slot size
+    int newSlotSize = newOffset + length;
+    HeapRWRecordScan tcat = new HeapRWRecordScan(tx, "minidb_tables", tcatRecordValueLayout);
+    while (tcat.next()) {
+      if (tcat.getString("tblname").equals(tblname)) {
+        tcat.setInt("slotsize", newSlotSize);
+        break;
+      }
+    }
+    tcat.close();
+
+    System.out.println("成功向表 '" + tblname + "' 添加列 '" + columnName + "' (" + columnType + ")");
+  }
+
+  /**
+   * 检查列是否存在
+   *
+   * @param tblname    表名
+   * @param columnName 列名
+   * @param tx         事务
+   * @return 如果列存在返回true，否则返回false
+   */
+  private boolean columnExists(String tblname, String columnName, Transaction tx) {
+    HeapRWRecordScan fcat = new HeapRWRecordScan(tx, "minidb_columns", fcatRecordValueLayout);
+    while (fcat.next()) {
+      if (fcat.getString("tblname").equals(tblname) && 
+          fcat.getString("fldname").equals(columnName)) {
+        fcat.close();
+        return true;
+      }
+    }
+    fcat.close();
+    return false;
+  }
 }

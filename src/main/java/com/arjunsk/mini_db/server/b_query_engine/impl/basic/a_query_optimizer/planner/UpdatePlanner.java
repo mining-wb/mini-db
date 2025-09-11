@@ -21,4 +21,6 @@ public interface UpdatePlanner {
 
     int executeDropTable(DropTableData data, Transaction tx);
 
+    int executeAlterTable(AlterTableData data, Transaction tx);
+
 }

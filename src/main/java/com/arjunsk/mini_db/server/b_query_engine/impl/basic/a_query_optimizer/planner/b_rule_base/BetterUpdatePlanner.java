@@ -142,5 +142,25 @@ public class BetterUpdatePlanner implements UpdatePlanner {
         }
     }
 
+    public int executeAlterTable(AlterTableData data, Transaction tx) {
+        try {
+            // 实际实现：添加列到表
+            System.out.println("添加列 '" + data.columnName() + "' 到表 '" + data.tableName() + "'");
+            
+            // 确定列长度
+            int columnLength = 4; // 默认长度
+            if ("varchar".equalsIgnoreCase(data.columnType())) {
+                columnLength = 20; // varchar默认长度
+            }
+            
+            // 调用 MetadataMgr 来实际修改表结构
+            mdm.addColumn(data.tableName(), data.columnName(), data.columnType(), columnLength, tx);
+            return 0;
+        } catch (Exception e) {
+            System.out.println("修改表 '" + data.tableName() + "' 失败: " + e.getMessage());
+            throw e;
+        }
+    }
+
 
 }

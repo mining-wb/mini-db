@@ -39,6 +39,9 @@ public class DebugTool {
             // 6. 更新数据（带条件）
             testUpdateWithCondition();
             
+            // 6.5. 测试四则运算
+            testArithmeticOperations();
+            
             // 7. 删除数据（带条件）
             testDeleteWithCondition();
             
@@ -184,6 +187,62 @@ public class DebugTool {
         // 查看更新后的结果
         executeQuery("查看更新后的学生数据", "SELECT * FROM students");
         executeQuery("查看更新后的课程数据", "SELECT * FROM courses");
+        
+        System.out.println();
+    }
+    
+    /**
+     * 测试四则运算
+     */
+    private static void testArithmeticOperations() {
+        System.out.println("6.5. 测试四则运算...");
+        
+        // 重新插入一些测试数据
+        executeUpdate("插入测试学生数据", "INSERT INTO students (id, name, age, grade) VALUES (1, 'Alice', 20, 'A')");
+        executeUpdate("插入测试学生数据", "INSERT INTO students (id, name, age, grade) VALUES (2, 'Bob', 25, 'B')");
+        executeUpdate("插入测试学生数据", "INSERT INTO students (id, name, age, grade) VALUES (3, 'Charlie', 30, 'C')");
+        
+        System.out.println("初始数据:");
+        executeQuery("查看初始学生数据", "SELECT * FROM students");
+        
+        // 测试加法运算
+        System.out.println("\n--- 测试加法运算 ---");
+        executeUpdate("测试 age + 1", "UPDATE students SET age = age + 1");
+        executeQuery("查看 age + 1 后的结果", "SELECT * FROM students");
+        
+        executeUpdate("测试 1 + age", "UPDATE students SET age = 1 + age");
+        executeQuery("查看 1 + age 后的结果", "SELECT * FROM students");
+        
+        // 测试减法运算
+        System.out.println("\n--- 测试减法运算 ---");
+        executeUpdate("测试 age - 2", "UPDATE students SET age = age - 2");
+        executeQuery("查看 age - 2 后的结果", "SELECT * FROM students");
+        
+        executeUpdate("测试 50 - age", "UPDATE students SET age = 50 - age");
+        executeQuery("查看 50 - age 后的结果", "SELECT * FROM students");
+        
+        // 测试乘法运算
+        System.out.println("\n--- 测试乘法运算 ---");
+        executeUpdate("测试 age * 2", "UPDATE students SET age = age * 2");
+        executeQuery("查看 age * 2 后的结果", "SELECT * FROM students");
+        
+        executeUpdate("测试 3 * age", "UPDATE students SET age = 3 * age");
+        executeQuery("查看 3 * age 后的结果", "SELECT * FROM students");
+        
+        // 测试除法运算
+        System.out.println("\n--- 测试除法运算 ---");
+        executeUpdate("测试 age / 2", "UPDATE students SET age = age / 2");
+        executeQuery("查看 age / 2 后的结果", "SELECT * FROM students");
+        
+        executeUpdate("测试 100 / age", "UPDATE students SET age = 100 / age");
+        executeQuery("查看 100 / age 后的结果", "SELECT * FROM students");
+        
+        // 测试字段间运算（需要先添加一个数字字段）
+        System.out.println("\n--- 测试字段间运算 ---");
+        executeUpdate("添加score字段", "ALTER TABLE students ADD COLUMN score int");
+        executeUpdate("设置score值", "UPDATE students SET score = 80");
+        executeUpdate("测试 age + score", "UPDATE students SET age = age + score");
+        executeQuery("查看 age + score 后的结果", "SELECT * FROM students");
         
         System.out.println();
     }

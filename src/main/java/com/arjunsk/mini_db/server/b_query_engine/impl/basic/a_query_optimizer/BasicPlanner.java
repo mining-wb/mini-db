@@ -38,6 +38,7 @@ public class BasicPlanner {
         else if (data instanceof CreateTableData) return updatePlanner.executeCreateTable((CreateTableData) data, tx);
         else if (data instanceof CreateIndexData) return updatePlanner.executeCreateIndex((CreateIndexData) data, tx);
         else if (data instanceof DropTableData) return updatePlanner.executeDropTable((DropTableData) data, tx);
+        else if (data instanceof AlterTableData) return updatePlanner.executeAlterTable((AlterTableData) data, tx);
         else return 0;
     }
 
