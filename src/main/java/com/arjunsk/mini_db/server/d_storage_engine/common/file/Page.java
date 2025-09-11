@@ -5,18 +5,16 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 
 /**
- * The Page is an in-memory Block (saved in Storage)
+ * 页面是内存中的块（保存在存储中）
  * <p>
- * Page Contains ByteBuffer, ie the Data within the Block.
- *
- * @author Edward Sciore
+ * 页面包含ByteBuffer，即块中的数据。
  */
 public class Page {
 
   public static Charset CHARSET = StandardCharsets.US_ASCII;
   private ByteBuffer bb;
 
-  // For creating data buffers
+  // 用于创建数据缓冲区
   public Page(int blocksize) {
     bb = ByteBuffer.allocateDirect(blocksize);
   }
@@ -58,7 +56,7 @@ public class Page {
     setBytes(offset, b);
   }
 
-  // a package private method, needed by FileMgr
+  // 包私有方法，FileMgr需要
   ByteBuffer contents() {
     bb.position(0);
     return bb;

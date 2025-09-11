@@ -7,10 +7,7 @@ import lombok.Getter;
 import lombok.ToString;
 
 /**
- * An identifier for a record within a file. A RID consists of the block number in the file, and the
- * location of the record in that block.
- *
- * @author Edward Sciore, Arjun Sunil Kumar
+ * 文件中记录的标识符。RID由文件中的块号和该块中记录的位置组成。
  */
 @Getter
 @EqualsAndHashCode

@@ -8,9 +8,7 @@ import com.arjunsk.mini_db.server.d_storage_engine.common.transaction.Transactio
 import com.arjunsk.mini_db.server.b_query_engine.common.catalog.table.TablePhysicalLayout;
 
 /**
- * A B-tree directory block.
- *
- * @author Edward Sciore
+ * B树目录块。
  */
 public class BTreeDir {
     private Transaction tx;
@@ -19,12 +17,11 @@ public class BTreeDir {
     private String filename;
 
     /**
-     * Creates an object to hold the contents of the specified
-     * B-tree block.
+     * 创建一个对象来保存指定B树块的内容。
      *
-     * @param blk             a reference to the specified B-tree block
-     * @param recordValueLayout the metadata of the B-tree directory file
-     * @param tx              the calling transaction
+     * @param blk             指定B树块的引用
+     * @param recordValueLayout B树目录文件的元数据
+     * @param tx              调用事务
      */
     public BTreeDir(Transaction tx, BlockId blk, TablePhysicalLayout recordValueLayout) {
         this.tx = tx;

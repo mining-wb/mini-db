@@ -10,12 +10,10 @@ import com.arjunsk.mini_db.server.b_query_engine.common.catalog.table.TableDefin
 import static java.sql.Types.INTEGER;
 
 /**
- * B-tree directory and leaf pages have many commonalities:
- * in particular, their records are stored in sorted order,
- * and pages split when full.
- * A BTNode object contains this common functionality.
- *
- * @author Edward Sciore
+ * B树目录和叶子页面有许多共同点：
+ * 特别是，它们的记录按排序顺序存储，
+ * 页面在满时会分裂。
+ * BTNode对象包含这种通用功能。
  */
 public class BTPage {
     private Transaction tx;
@@ -23,11 +21,11 @@ public class BTPage {
     private TablePhysicalLayout recordValueLayout;
 
     /**
-     * Open a node for the specified B-tree block.
+     * 为指定的B树块打开一个节点。
      *
-     * @param currentblk      a reference to the B-tree block
-     * @param recordValueLayout the metadata for the particular B-tree file
-     * @param tx              the calling transaction
+     * @param currentblk      B树块的引用
+     * @param recordValueLayout 特定B树文件的元数据
+     * @param tx              调用事务
      */
     public BTPage(Transaction tx, BlockId currentblk, TablePhysicalLayout recordValueLayout) {
         this.tx = tx;

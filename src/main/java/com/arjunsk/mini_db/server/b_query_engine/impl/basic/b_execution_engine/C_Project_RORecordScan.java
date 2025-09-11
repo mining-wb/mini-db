@@ -6,23 +6,18 @@ import com.arjunsk.mini_db.server.d_storage_engine.RORecordScan;
 import java.util.List;
 
 /**
- * The scan class corresponding to the <i>project</i> relational
- * algebra operator.
- * All methods except hasField delegate their work to the
- * underlying scan.
- *
- * @author Edward Sciore
+ * 对应于<i>project</i>关系代数操作符的扫描类。
+ * 除了hasField方法外，所有方法都将工作委托给底层扫描。
  */
 public class C_Project_RORecordScan implements RORecordScan {
     private final RORecordScan s;
     private final List<String> fieldlist;
 
     /**
-     * Create a project scan having the specified
-     * underlying scan and field list.
+     * 创建具有指定底层扫描和字段列表的投影扫描。
      *
-     * @param s         the underlying scan
-     * @param fieldlist the list of field names
+     * @param s         底层扫描
+     * @param fieldlist 字段名列表
      */
     public C_Project_RORecordScan(RORecordScan s, List<String> fieldlist) {
         this.s = s;

@@ -4,18 +4,16 @@ import com.arjunsk.mini_db.server.a_frontend.common.domain.clause.D_Constant;
 import com.arjunsk.mini_db.server.d_storage_engine.impl.data.heap.page.RecordKey;
 
 /**
- * This interface contains methods to traverse an index.
- *
- * @author Edward Sciore,Arjun Sunil Kumar
+ * 此接口包含遍历索引的方法。
  */
 public interface RWIndexScan {
 
-    // CRUD
+    // 增删改查
     public void insert(D_Constant key, RecordKey value);
 
     public void delete(D_Constant key, RecordKey value);
 
-    // Iterator
+    // 迭代器
     public void seek(D_Constant key);
 
     public boolean hasNext();

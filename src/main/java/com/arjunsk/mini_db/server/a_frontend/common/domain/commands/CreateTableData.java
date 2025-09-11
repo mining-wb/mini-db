@@ -4,9 +4,7 @@ import com.arjunsk.mini_db.server.b_query_engine.common.catalog.table.TableDefin
 import lombok.ToString;
 
 /**
- * Data for the SQL <i>create table</i> statement.
- *
- * @author Edward Sciore
+ * SQL create table语句的数据
  */
 @ToString
 public class CreateTableData {
@@ -14,7 +12,7 @@ public class CreateTableData {
     private TableDefinition sch;
 
     /**
-     * Saves the table name and schema.
+     * 保存表名和模式。
      */
     public CreateTableData(String tblname, TableDefinition sch) {
         this.tblname = tblname;
@@ -22,18 +20,18 @@ public class CreateTableData {
     }
 
     /**
-     * Returns the name of the new table.
+     * 返回新表的名称。
      *
-     * @return the name of the new table
+     * @return 新表的名称
      */
     public String tableName() {
         return tblname;
     }
 
     /**
-     * Returns the schema of the new table.
+     * 返回新表的模式。
      *
-     * @return the schema of the new table
+     * @return 新表的模式
      */
     public TableDefinition newSchema() {
         return sch;

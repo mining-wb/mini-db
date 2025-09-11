@@ -9,9 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * State Manager for cost based query planner.
- *
- * @author Edward Sciore
+ * 基于成本的查询计划器的状态管理器。
  */
 public class StatMgr {
     private int numcalls;

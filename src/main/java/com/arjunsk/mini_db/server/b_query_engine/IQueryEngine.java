@@ -3,9 +3,7 @@ package com.arjunsk.mini_db.server.b_query_engine;
 import com.arjunsk.mini_db.server.b_query_engine.common.dto.TableDto;
 
 /**
- * Query Engine interface. We can implement using Calcite or Custom.
- *
- * @author Arjun Sunil Kumar
+ * 查询引擎接口。我们可以使用Calcite或自定义实现。
  */
 public interface IQueryEngine {
 

@@ -7,11 +7,9 @@ import com.arjunsk.mini_db.server.d_storage_engine.common.transaction.d_buffer_m
 
 
 /**
- * Provide transaction management for clients,
- * ensuring that all transactions are serializable, recoverable,
- * and in general satisfy the ACID properties.
- *
- * @author Edward Sciore
+ * 为客户端提供事务管理，
+ * 确保所有事务都是可序列化的、可恢复的，
+ * 并且通常满足ACID属性。
  */
 public class Transaction {
     private static final int END_OF_FILE = -1;
@@ -42,20 +40,20 @@ public class Transaction {
     }
 
     /**
-     * Pin the specified block.
-     * The transaction manages the buffer for the client.
+     * 固定指定的块。
+     * 事务为客户管理缓冲区。
      *
-     * @param blk a reference to the disk block
+     * @param blk 磁盘块的引用
      */
     public void pin(BlockId blk) {
     }
 
     /**
-     * Unpin the specified block.
-     * The transaction looks up the buffer pinned to this block,
-     * and unpins it.
+     * 取消固定指定的块。
+     * 事务查找固定到此块的缓冲区，
+     * 并取消固定它。
      *
-     * @param blk a reference to the disk block
+     * @param blk 磁盘块的引用
      */
     public void unpin(BlockId blk) {
     }
@@ -73,18 +71,17 @@ public class Transaction {
     }
 
     /**
-     * Store an integer at the specified offset
-     * of the specified block.
-     * The method first obtains an XLock on the block.
-     * It then reads the current value at that offset,
-     * puts it into an update log record, and
-     * writes that record to the log.
-     * Finally, it calls the buffer to store the value,
-     * passing in the LSN of the log record and the transaction's id.
+     * 在指定块的指定偏移量处存储一个整数。
+     * 该方法首先获取块上的XLock。
+     * 然后读取该偏移量处的当前值，
+     * 将其放入更新日志记录中，
+     * 并将该记录写入日志。
+     * 最后，它调用缓冲区来存储值，
+     * 传入日志记录的LSN和事务的ID。
      *
-     * @param blk    a reference to the disk block
-     * @param offset a byte offset within that block
-     * @param val    the value to be stored
+     * @param blk    磁盘块的引用
+     * @param offset 块内的字节偏移量
+     * @param val    要存储的值
      */
     public synchronized void setInt(BlockId blk, int offset, int val) {
         Page contents = new Page(fm.blockSize());
@@ -95,18 +92,17 @@ public class Transaction {
     }
 
     /**
-     * Store a string at the specified offset
-     * of the specified block.
-     * The method first obtains an XLock on the block.
-     * It then reads the current value at that offset,
-     * puts it into an update log record, and
-     * writes that record to the log.
-     * Finally, it calls the buffer to store the value,
-     * passing in the LSN of the log record and the transaction's id.
+     * 在指定块的指定偏移量处存储一个字符串。
+     * 该方法首先获取块上的XLock。
+     * 然后读取该偏移量处的当前值，
+     * 将其放入更新日志记录中，
+     * 并将该记录写入日志。
+     * 最后，它调用缓冲区来存储值，
+     * 传入日志记录的LSN和事务的ID。
      *
-     * @param blk    a reference to the disk block
-     * @param offset a byte offset within that block
-     * @param val    the value to be stored
+     * @param blk    磁盘块的引用
+     * @param offset 块内的字节偏移量
+     * @param val    要存储的值
      */
     public synchronized void setString(BlockId blk, int offset, String val) {
         Page contents = new Page(fm.blockSize());
@@ -117,26 +113,25 @@ public class Transaction {
     }
 
     /**
-     * Return the number of blocks in the specified file.
-     * This method first obtains an SLock on the
-     * "end of the file", before asking the file manager
-     * to return the file size.
+     * 返回指定文件中的块数。
+     * 该方法首先获取"文件末尾"的SLock，
+     * 然后要求文件管理器返回文件大小。
      *
-     * @param filename the name of the file
-     * @return the number of blocks in the file
+     * @param filename 文件名
+     * @return 文件中的块数
      */
     public synchronized int blockCount(String filename) {
         return fm.blockCount(filename);
     }
 
     /**
-     * Append a new block to the end of the specified file
-     * and returns a reference to it.
-     * This method first obtains an XLock on the
-     * "end of the file", before performing the append.
+     * 在指定文件的末尾追加一个新块
+     * 并返回对它的引用。
+     * 该方法首先获取"文件末尾"的XLock，
+     * 然后执行追加操作。
      *
-     * @param filename the name of the file
-     * @return a reference to the newly-created disk block
+     * @param filename 文件名
+     * @return 对新创建的磁盘块的引用
      */
     public synchronized BlockId append(String filename) {
         return fm.append(filename);

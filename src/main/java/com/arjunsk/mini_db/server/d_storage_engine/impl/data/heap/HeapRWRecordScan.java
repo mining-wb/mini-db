@@ -11,9 +11,7 @@ import com.arjunsk.mini_db.server.d_storage_engine.impl.data.heap.page.HeapRecor
 import com.arjunsk.mini_db.server.b_query_engine.common.catalog.table.TablePhysicalLayout;
 
 /**
- * Provides the enumeration (iterator) for records stored in the Disk.
- *
- * @author Edward Sciore, Arjun Sunil Kumar
+ * 提供存储在磁盘中的记录的枚举（迭代器）。
  */
 
 public class HeapRWRecordScan implements RWRecordScan {

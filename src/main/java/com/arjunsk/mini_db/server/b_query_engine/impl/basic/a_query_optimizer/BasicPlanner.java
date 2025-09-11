@@ -10,9 +10,7 @@ import com.arjunsk.mini_db.server.d_storage_engine.common.transaction.Transactio
 
 
 /**
- * The composite planner handling Query and Update.
- *
- * @author Edward Sciore
+ * 处理查询和更新的复合计划器。
  */
 public class BasicPlanner {
     private final QueryPlanner queryPlanner;

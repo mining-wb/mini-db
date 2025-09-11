@@ -12,9 +12,7 @@ import com.arjunsk.mini_db.server.b_query_engine.common.catalog.index.IndexInfo;
 import java.util.Map;
 
 /**
- * The Composite Manager for Index and Catalog
- *
- * @author Edward Sciore
+ * 索引和目录的复合管理器
  */
 public class MetadataMgr {
     private static TableMgr tblmgr;

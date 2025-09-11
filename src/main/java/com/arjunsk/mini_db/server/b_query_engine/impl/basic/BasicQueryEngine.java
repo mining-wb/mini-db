@@ -17,9 +17,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 /**
- * The ANTLR parser for SQLite Dialect.
- *
- * @author Edward Sciore, Arjun Sunil Kumar
+ * SQLite方言的ANTLR解析器。
  */
 public class BasicQueryEngine implements IQueryEngine {
     public static int BLOCK_SIZE = 512;
@@ -67,12 +65,12 @@ public class BasicQueryEngine implements IQueryEngine {
         int updatedRows = planner.executeUpdate(sql, tx);
         tx.commit();
 
-        String message = updatedRows + " " + (updatedRows == 1 ? "row" : "rows") + " updated.";
+        String message = updatedRows + " " + (updatedRows == 1 ? "行" : "行") + " 已更新。";
         return new TableDto(message);
     }
 
     public void close() {
-        System.out.println("Shutting down");
+        System.out.println("正在关闭");
     }
 
     private Transaction newTx() {

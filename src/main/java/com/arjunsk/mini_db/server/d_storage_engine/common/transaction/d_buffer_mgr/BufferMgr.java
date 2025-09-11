@@ -2,9 +2,7 @@ package com.arjunsk.mini_db.server.d_storage_engine.common.transaction.d_buffer_
 
 
 /**
- * The BufferMgr will contain the Pages read from Storage.
- *
- * @author Edward Sciore, Arjun Sunil Kumar
+ * BufferMgr将包含从存储中读取的页面。
  */
 public class BufferMgr {
 }

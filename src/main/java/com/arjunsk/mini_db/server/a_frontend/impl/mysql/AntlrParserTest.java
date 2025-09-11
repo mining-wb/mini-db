@@ -6,9 +6,7 @@ import org.apache.shardingsphere.sql.parser.autogen.MySQLStatementParser;
 import org.apache.shardingsphere.sql.parser.mysql.parser.MySQLLexer;
 
 /**
- * Test to verify ANTLR is working fine.
- *
- * @author Arjun Sunil Kumar
+ * 验证ANTLR工作正常的测试。
  */
 public class AntlrParserTest {
 

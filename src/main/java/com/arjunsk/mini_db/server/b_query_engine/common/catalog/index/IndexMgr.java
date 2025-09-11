@@ -12,9 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The index manager. The index manager has similar functionality to the table manager.
- *
- * @author Edward Sciore
+ * 索引管理器。索引管理器具有与表管理器类似的功能。
  */
 public class IndexMgr {
 
@@ -23,11 +21,11 @@ public class IndexMgr {
   private StatMgr statmgr;
 
   /**
-   * Create the index manager. This constructor is called during system startup. If the database is
-   * new, then the <i>idxcat</i> table is created.
+   * 创建索引管理器。此构造函数在系统启动期间调用。
+   * 如果数据库是新的，则创建<i>idxcat</i>表。
    *
-   * @param isnew indicates whether this is a new database
-   * @param tx    the system startup transaction
+   * @param isnew 指示这是否是新数据库
+   * @param tx    系统启动事务
    */
   public IndexMgr(boolean isnew, TableMgr tblmgr, StatMgr statmgr, Transaction tx) {
     if (isnew) {

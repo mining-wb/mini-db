@@ -9,9 +9,7 @@ import com.arjunsk.mini_db.server.d_storage_engine.impl.data.heap.page.RecordKey
 import com.arjunsk.mini_db.server.b_query_engine.common.catalog.table.TablePhysicalLayout;
 
 /**
- * An object that holds the contents of a B-tree leaf block.
- *
- * @author Edward Sciore
+ * 保存B树叶子块内容的对象。
  */
 public class BTreeLeaf {
     private Transaction tx;
@@ -22,14 +20,13 @@ public class BTreeLeaf {
     private String filename;
 
     /**
-     * Opens a buffer to hold the specified leaf block.
-     * The buffer is positioned immediately before the first record
-     * having the specified search key (if any).
+     * 打开一个缓冲区来保存指定的叶子块。
+     * 缓冲区定位在具有指定搜索键的第一个记录之前（如果有的话）。
      *
-     * @param blk             a reference to the disk block
-     * @param recordValueLayout the metadata of the B-tree leaf file
-     * @param searchkey       the search key value
-     * @param tx              the calling transaction
+     * @param blk             磁盘块的引用
+     * @param recordValueLayout B树叶子文件的元数据
+     * @param searchkey       搜索键值
+     * @param tx              调用事务
      */
     public BTreeLeaf(Transaction tx, BlockId blk, TablePhysicalLayout recordValueLayout, D_Constant searchkey) {
         this.tx = tx;

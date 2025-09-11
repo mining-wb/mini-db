@@ -4,10 +4,8 @@ import com.arjunsk.mini_db.server.b_query_engine.common.catalog.table.TableDefin
 import com.arjunsk.mini_db.server.d_storage_engine.RORecordScan;
 
 /**
- * Plan encapsulate relational algebra and cost of operation.
- * This is passed on to Planner for getting an efficient physical plan.
- *
- * @author Edward Sciore, Arjun Sunil Kumar
+ * 计划接口封装关系代数和操作成本。
+ * 传递给计划器以获取高效的物理执行计划。
  */
 public interface Plan {
 

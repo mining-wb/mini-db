@@ -20,9 +20,7 @@ import java.util.Map;
 
 
 /**
- * The Update Planner with Indexes.
- *
- * @author Edward Sciore, Arjun Sunil Kumar
+ * 带索引的更新计划器。
  */
 public class BetterUpdatePlanner implements UpdatePlanner {
     private MetadataMgr mdm;

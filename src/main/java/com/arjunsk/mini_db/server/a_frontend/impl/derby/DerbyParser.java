@@ -12,9 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The SimpleDB Parser.
- *
- * @author Edward Sciore
+ * SimpleDB解析器
  */
 public class DerbyParser implements IParser {
     private DerbyLexer lex;

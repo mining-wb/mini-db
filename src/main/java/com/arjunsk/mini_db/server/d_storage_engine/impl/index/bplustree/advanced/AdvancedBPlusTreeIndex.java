@@ -14,9 +14,7 @@ import lombok.SneakyThrows;
 
 
 /**
- * B+ tree index using https://github.com/davidmoten/bplustree
- *
- * @author Arjun Sunil Kumar
+ * 使用 https://github.com/davidmoten/bplustree 的B+树索引
  */
 public class AdvancedBPlusTreeIndex implements RWIndexScan {
 
@@ -40,7 +38,7 @@ public class AdvancedBPlusTreeIndex implements RWIndexScan {
 
   @Override
   public void delete(D_Constant key, RecordKey value) {
-    throw new RuntimeException("Not implemented by library. To support later");
+    throw new RuntimeException("库未实现。稍后支持");
   }
 
   @Override
