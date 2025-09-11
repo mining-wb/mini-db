@@ -6,16 +6,12 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 
-/**
- * The BlockId is used as an identifier to the Block in a db file.
- *
- * @author Edward Sciore, Arjun Sunil Kumar
- */
 @Getter
 @EqualsAndHashCode
 @ToString
 @AllArgsConstructor
-public class BlockId {
+public class BlockId implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
 
   private final String fileName;
   private final int blockNumber;

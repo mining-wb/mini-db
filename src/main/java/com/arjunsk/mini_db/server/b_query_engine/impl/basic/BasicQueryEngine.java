@@ -8,28 +8,37 @@ import com.arjunsk.mini_db.server.b_query_engine.impl.basic.a_query_optimizer.pl
 import com.arjunsk.mini_db.server.b_query_engine.impl.basic.a_query_optimizer.planner.UpdatePlanner;
 import com.arjunsk.mini_db.server.b_query_engine.impl.basic.a_query_optimizer.planner.b_rule_base.BetterQueryPlanner;
 import com.arjunsk.mini_db.server.b_query_engine.impl.basic.a_query_optimizer.planner.b_rule_base.BetterUpdatePlanner;
-import com.arjunsk.mini_db.server.d_storage_engine.RORecordScan;
 import com.arjunsk.mini_db.server.d_storage_engine.common.file.FileMgr;
 import com.arjunsk.mini_db.server.d_storage_engine.common.transaction.Transaction;
+import com.arjunsk.mini_db.server.d_storage_engine.common.transaction.d_buffer_mgr.BufferMgr;
+import com.arjunsk.mini_db.server.d_storage_engine.StorageEngine;
+import com.arjunsk.mini_db.server.d_storage_engine.impl.SimpleStorageEngine;
+import com.arjunsk.mini_db.server.d_storage_engine.impl.StoragePlanExecutor;
 import com.arjunsk.mini_db.server.b_query_engine.IQueryEngine;
 
 import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
 /**
  * The ANTLR parser for SQLite Dialect.
  *
  * @author Edward Sciore, Arjun Sunil Kumar
  */
 public class BasicQueryEngine implements IQueryEngine {
-    public static int BLOCK_SIZE = 512;
+    public static int BLOCK_SIZE = 4096; // Changed to 4KB as required
+    public static int BUFFER_SIZE = 100; // Number of pages in buffer pool
 
     private final FileMgr fm;
+    private final BufferMgr bm;
     private final BasicPlanner planner;
+    private final StorageEngine storageEngine; // 新增：统一存储引擎
 
     public BasicQueryEngine(String dirname) {
         File dbDirectory = new File(dirname);
         fm = new FileMgr(dbDirectory, BLOCK_SIZE);
+        bm = new BufferMgr(fm, BUFFER_SIZE);
+        
+        // 创建统一存储引擎
+        storageEngine = new SimpleStorageEngine(dbDirectory, BLOCK_SIZE, BUFFER_SIZE);
+        
         Transaction tx = newTx();
 
         MetadataMgr mdm = new MetadataMgr(fm.isNew(), tx);
@@ -43,32 +52,53 @@ public class BasicQueryEngine implements IQueryEngine {
 
     public TableDto doQuery(String sql) {
         Transaction tx = newTx();
-        Plan p = planner.createQueryPlan(sql, tx);
-        RORecordScan s = p.open();
-
-        List<String> columnNames = p.schema().fields();
-
-        List<List<String>> rows = new ArrayList<>();
-        while (s.next()) {
-            List<String> row = new ArrayList<>();
-            for (String field : columnNames) row.add(s.getVal(field).toString());
-            rows.add(row);
+        
+        try {
+            // 创建执行计划
+            Plan p = planner.createQueryPlan(sql, tx);
+            
+            // 使用存储计划执行器执行
+            StoragePlanExecutor executor = new StoragePlanExecutor(storageEngine, tx);
+            TableDto result = executor.executeQueryPlan(p);
+            
+            // 打印执行统计
+            System.out.println("=== 存储执行统计 ===");
+            System.out.println(executor.getExecutionStats());
+            System.out.println("=== 缓存统计 ===");
+            System.out.println(storageEngine.getCacheStatistics());
+            
+            tx.commit();
+            return result;
+            
+        } catch (Exception e) {
+            tx.rollback();
+            throw e;
         }
-
-        s.close();
-        tx.commit();
-
-        return new TableDto(columnNames, rows);
     }
 
 
     public TableDto doUpdate(String sql) {
         Transaction tx = newTx();
-        int updatedRows = planner.executeUpdate(sql, tx);
-        tx.commit();
-
-        String message = updatedRows + " " + (updatedRows == 1 ? "row" : "rows") + " updated.";
-        return new TableDto(message);
+        
+        try {
+            int updatedRows = planner.executeUpdate(sql, tx);
+            
+            // 使用存储计划执行器统计
+            StoragePlanExecutor executor = new StoragePlanExecutor(storageEngine, tx);
+            executor.executeUpdatePlan(updatedRows);
+            
+            // 打印统计信息
+            System.out.println("=== 存储执行统计 ===");
+            System.out.println(executor.getExecutionStats());
+            
+            tx.commit();
+            String message = updatedRows + " " + (updatedRows == 1 ? "row" : "rows") + " updated.";
+            return new TableDto(message);
+            
+        } catch (Exception e) {
+            tx.rollback();
+            throw e;
+        }
     }
 
     public void close() {
@@ -76,11 +106,32 @@ public class BasicQueryEngine implements IQueryEngine {
     }
 
     private Transaction newTx() {
-        return new Transaction(fm);
+        return new Transaction(fm, bm);
     }
 
     public FileMgr fileMgr() {
         return fm;
+    }
+    
+    /**
+     * 获取存储引擎
+     * @return 存储引擎实例
+     */
+    public StorageEngine getStorageEngine() {
+        return storageEngine;
+    }
+    
+    /**
+     * 打印存储统计信息
+     */
+    public void printStorageStatistics() {
+        System.out.println("=== 存储引擎统计 ===");
+        System.out.println(storageEngine.getCacheStatistics());
+        
+        if (storageEngine instanceof SimpleStorageEngine) {
+            ((SimpleStorageEngine) storageEngine).printCacheStatistics();
+            ((SimpleStorageEngine) storageEngine).printReplacementLog();
+        }
     }
 }
 
