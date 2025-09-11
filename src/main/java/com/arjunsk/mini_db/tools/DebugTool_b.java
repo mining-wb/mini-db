@@ -6,6 +6,9 @@ import com.arjunsk.mini_db.server.b_query_engine.impl.basic.BasicQueryEngine;
 
 /**
  * 测试类：用于测试查询引擎
+ * 需要一步步调试，观察数据库状态。
+ * 每个步骤执行完后，注释掉该步骤，执行下一个步骤。
+ * @author 林树琛
  */
 public class DebugTool_b {
     public static void main(String[] args) {
