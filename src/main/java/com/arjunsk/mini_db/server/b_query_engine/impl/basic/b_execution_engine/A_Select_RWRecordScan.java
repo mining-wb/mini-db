@@ -29,6 +29,7 @@ public class A_Select_RWRecordScan extends BaseRecordScan implements RWRecordSca
   }
 
   @Override
+  // 检查是否满足谓词条件并移动到下一条记录
   public boolean next() {
     while (s.next()) {
       if (pred.isSatisfied(s)) {
@@ -48,42 +49,71 @@ public class A_Select_RWRecordScan extends BaseRecordScan implements RWRecordSca
    */
 
   @Override
+  /**
+   * 设置指定字段的整数值。
+   * @param fldname 字段名
+   * @param val  整数值
+   */
   public void setInt(String fldname, int val) {
     RWRecordScan us = (RWRecordScan) s;
     us.setInt(fldname, val);
   }
 
   @Override
+  /**
+   * 设置指定字段的字符串值。
+   * @param fldname 字段名
+   * @param val 字符串值
+   */
   public void setString(String fldname, String val) {
     RWRecordScan us = (RWRecordScan) s;
     us.setString(fldname, val);
   }
 
   @Override
+  /**
+   * 设置指定字段的常量值。
+   * @param fldname 字段名
+   * @param val 常量值
+   */
   public void setVal(String fldname, D_Constant val) {
     RWRecordScan us = (RWRecordScan) s;
     us.setVal(fldname, val);
   }
 
   @Override
+  /**
+   * 删除当前记录。
+   */
   public void delete() {
     RWRecordScan us = (RWRecordScan) s;
     us.delete();
   }
 
   @Override
+  /**
+   * 移动到插入记录的起始位置。
+   */
   public void seekToInsertStart() {
     RWRecordScan us = (RWRecordScan) s;
     us.seekToInsertStart();
   }
 
   @Override
+  /**
+   * 获取当前记录的键。
+   * @return 记录键
+   */
   public RecordKey getRid() {
     RWRecordScan us = (RWRecordScan) s;
     return us.getRid();
   }
 
   @Override
+  /**
+   * 移动到指定记录键的位置。
+   * @param recordKey 记录键
+   */
   public void seekTo(RecordKey recordKey) {
     RWRecordScan us = (RWRecordScan) s;
     us.seekTo(recordKey);

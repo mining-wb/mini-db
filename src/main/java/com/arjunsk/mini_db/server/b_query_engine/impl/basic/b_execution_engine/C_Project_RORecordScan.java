@@ -24,6 +24,7 @@ public class C_Project_RORecordScan extends BaseRecordScan {
     }
 
     @Override
+    // 获取整数字段值
     public int getInt(String fldname) {
         if (hasField(fldname))
             return s.getInt(fldname);
@@ -32,6 +33,7 @@ public class C_Project_RORecordScan extends BaseRecordScan {
     }
 
     @Override
+    // 获取字符串字段值
     public String getString(String fldname) {
         if (hasField(fldname))
             return s.getString(fldname);
@@ -40,6 +42,7 @@ public class C_Project_RORecordScan extends BaseRecordScan {
     }
 
     @Override
+    // 获取通用字段值
     public D_Constant getVal(String fldname) {
         if (hasField(fldname))
             return s.getVal(fldname);
@@ -48,6 +51,7 @@ public class C_Project_RORecordScan extends BaseRecordScan {
     }
 
     @Override
+    // 检查字段是否存在
     public boolean hasField(String fldname) {
         return fieldlist.contains(fldname);
     }
