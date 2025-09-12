@@ -112,6 +112,9 @@ public class BetterUpdatePlanner implements UpdatePlanner {
         while (s.next()) {
             // first, update the record
             D_Constant newval = data.newValue().evaluate(s);
+            if (newval == null) {
+                throw new RuntimeException("表达式求值失败，无法更新字段: " + fldname);
+            }
             D_Constant oldval = s.getVal(fldname);
             s.setVal(data.targetField(), newval);
 
@@ -126,6 +129,37 @@ public class BetterUpdatePlanner implements UpdatePlanner {
         if (idx != null) idx.close();
         s.close();
         return count;
+    }
+
+    public int executeDropTable(DropTableData data, Transaction tx) {
+        try {
+            mdm.dropTable(data.tableName(), tx);
+            System.out.println("表 '" + data.tableName() + "' 删除成功");
+            return 0;
+        } catch (Exception e) {
+            System.out.println("删除表 '" + data.tableName() + "' 失败: " + e.getMessage());
+            throw e;
+        }
+    }
+
+    public int executeAlterTable(AlterTableData data, Transaction tx) {
+        try {
+            // 实际实现：添加列到表
+            System.out.println("添加列 '" + data.columnName() + "' 到表 '" + data.tableName() + "'");
+            
+            // 确定列长度
+            int columnLength = 4; // 默认长度
+            if ("varchar".equalsIgnoreCase(data.columnType())) {
+                columnLength = 20; // varchar默认长度
+            }
+            
+            // 调用 MetadataMgr 来实际修改表结构
+            mdm.addColumn(data.tableName(), data.columnName(), data.columnType(), columnLength, tx);
+            return 0;
+        } catch (Exception e) {
+            System.out.println("修改表 '" + data.tableName() + "' 失败: " + e.getMessage());
+            throw e;
+        }
     }
 
 

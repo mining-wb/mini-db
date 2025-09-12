@@ -8,6 +8,7 @@ import com.arjunsk.mini_db.server.b_query_engine.common.catalog.table.TableDefin
  */
 public class B_Term {
     private C_Expression lhs, rhs;
+    private String operator;
 
     /**
      * 创建一个新的项，用于比较两个表达式是否相等
@@ -18,19 +19,51 @@ public class B_Term {
     public B_Term(C_Expression lhs, C_Expression rhs) {
         this.lhs = lhs;
         this.rhs = rhs;
+        this.operator = "=";
+    }
+
+    /**
+     * 创建一个新的项，用于比较两个表达式
+     *
+     * @param lhs 左侧表达式
+     * @param rhs 右侧表达式
+     * @param operator 比较操作符 (=, >, <, >=, <=, !=)
+     */
+    public B_Term(C_Expression lhs, C_Expression rhs, String operator) {
+        this.lhs = lhs;
+        this.rhs = rhs;
+        this.operator = operator;
     }
 
     /**
      * 如果该项的两个表达式在指定的扫描中
-     * 求值得到相同的常量，则返回true
+     * 求值满足比较条件，则返回true
      *
      * @param s 扫描器
-     * @return 如果两个表达式在扫描中具有相同的值则返回true
+     * @return 如果两个表达式在扫描中满足比较条件则返回true
      */
     public boolean isSatisfied(RORecordScan s) {
         D_Constant lhsval = lhs.evaluate(s);
         D_Constant rhsval = rhs.evaluate(s);
-        return rhsval.equals(lhsval);
+        
+        switch (operator) {
+            case "=":
+                return lhsval.equals(rhsval);
+            case ">":
+                return lhsval.compareTo(rhsval) > 0;
+            case "<":
+                return lhsval.compareTo(rhsval) < 0;
+            case ">=":
+                return lhsval.compareTo(rhsval) >= 0;
+            case "<=":
+                return lhsval.compareTo(rhsval) <= 0;
+            case "!=":
+            case "<>":
+                return !lhsval.equals(rhsval);
+            default:
+                // 默认使用相等比较
+                return lhsval.equals(rhsval);
+        }
     }
 
     /**
@@ -88,6 +121,6 @@ public class B_Term {
     }
 
     public String toString() {
-        return lhs.toString() + "=" + rhs.toString();
+        return lhs.toString() + operator + rhs.toString();
     }
 }

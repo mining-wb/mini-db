@@ -19,6 +19,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Properties;
 import java.util.stream.Collectors;
+
+import com.arjunsk.mini_db.server.d_storage_engine.common.transaction.d_buffer_mgr.BufferMgr;
 import lombok.SneakyThrows;
 import org.apache.calcite.jdbc.CalciteConnection;
 import org.apache.calcite.schema.SchemaPlus;
@@ -34,6 +36,7 @@ public class CalciteQueryEngine implements IQueryEngine {
 
   public static int BLOCK_SIZE = 512;
   FileMgr fm;
+  BufferMgr bm;
   MetadataMgr mdm;
   Connection connection;
 

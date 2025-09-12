@@ -2,6 +2,7 @@ package com.arjunsk.mini_db.server.b_query_engine.impl.calcite.core;
 
 import com.arjunsk.mini_db.cli.utils.TablePrinter;
 import com.arjunsk.mini_db.server.d_storage_engine.common.file.FileMgr;
+import com.arjunsk.mini_db.server.d_storage_engine.common.transaction.d_buffer_mgr.BufferMgr;
 import com.arjunsk.mini_db.server.b_query_engine.common.catalog.MetadataMgr;
 import com.arjunsk.mini_db.server.b_query_engine.common.catalog.table.TablePhysicalLayout;
 import com.arjunsk.mini_db.server.b_query_engine.common.dto.TableDto;
@@ -28,11 +29,13 @@ public class CalciteTest {
 
   public static int BLOCK_SIZE = 512;
   FileMgr fm;
+  BufferMgr bm;
 
   public void run(String tableName, String schemaName) throws SQLException, ClassNotFoundException {
     //1. 初始化元数据管理器（目录）
     File dbDirectory = new File("minidb");
     fm = new FileMgr(dbDirectory, BLOCK_SIZE);
+    bm = new BufferMgr(fm, 50); // 创建BufferMgr，缓存50个页
     Transaction tx1 = newTx();
     MetadataMgr mdm = new MetadataMgr(fm.isNew(), tx1);
     tx1.commit();

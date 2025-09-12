@@ -28,6 +28,7 @@ public class FileMgr {
     }
   }
 
+  //使用文件通道读取该块的内容到页中
   public synchronized void read(BlockId blk, Page p) {
     try {
       RandomAccessFile f = getRandomAccessFile(blk.getFileName());
@@ -39,7 +40,7 @@ public class FileMgr {
     }
   }
 
-
+  //使用文件通道将块的内容写到页中
   public synchronized void write(BlockId blk, Page p) {
     try {
       RandomAccessFile f = getRandomAccessFile(blk.getFileName());
@@ -51,7 +52,7 @@ public class FileMgr {
     }
   }
 
-
+  //定义新块，返回块ID
   public synchronized BlockId append(String filename) {
     int newBlockNumber = blockCount(filename);
     BlockId blk = new BlockId(filename, newBlockNumber);
@@ -67,7 +68,7 @@ public class FileMgr {
     return blk;
   }
 
-
+  //计算文件中的块数
   public int blockCount(String filename) {
     try {
       RandomAccessFile f = getRandomAccessFile(filename);
@@ -79,19 +80,40 @@ public class FileMgr {
     }
   }
 
-
+  //是否是新创建的
   public boolean isNew() {
     return isNew;
   }
 
-
+  //返回块大小
   public int blockSize() {
     return blockSize;
   }
 
+  //返回新的RandomAccessFile
   private RandomAccessFile getRandomAccessFile(String fileName) throws FileNotFoundException {
     File dbTable = new File(dbDirectory, fileName);
     return new RandomAccessFile(dbTable, "rws");
+  }
+
+  /**
+   * 页级读取接口 - 符合指导书要求的read_page(page_id)
+   * @param blockId 页标识符
+   * @return 读取的页内容
+   */
+  public synchronized Page readPage(BlockId blockId) {
+    Page page = new Page(blockSize);
+    read(blockId, page);
+    return page;
+  }
+  
+  /**
+   * 页级写入接口 - 符合指导书要求的write_page(page_id, data)
+   * @param blockId 页标识符
+   * @param page 要写入的页内容
+   */
+  public synchronized void writePage(BlockId blockId, Page page) {
+    write(blockId, page);
   }
 
 }

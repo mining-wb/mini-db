@@ -29,6 +29,10 @@ public class MetadataMgr {
         tblmgr.createTable(tblname, sch, tx);
     }
 
+    public void dropTable(String tblname, Transaction tx) {
+        tblmgr.dropTable(tblname, tx);
+    }
+
     public TablePhysicalLayout getLayout(String tblname, Transaction tx) {
         return tblmgr.getLayout(tblname, tx);
     }
@@ -44,5 +48,9 @@ public class MetadataMgr {
 
     public StatInfo getStatInfo(String tblname, TablePhysicalLayout layout, Transaction tx) {
         return statmgr.getStatInfo(tblname, layout, tx);
+    }
+
+    public void addColumn(String tblname, String columnName, String columnType, int columnLength, Transaction tx) {
+        tblmgr.addColumn(tblname, columnName, columnType, columnLength, tx);
     }
 }
