@@ -10,56 +10,35 @@ import com.arjunsk.mini_db.server.d_storage_engine.impl.data.heap.page.RecordKey
 /**
  * 使用索引的扫描。（由查询计划器调用）
  */
-public class A_SelectUsingIndex_RORecordScan implements RORecordScan {
-    private final HeapRWRecordScan ts;
+public class A_SelectUsingIndex_RORecordScan extends BaseRecordScan {
     private final RWIndexScan idx;
-
-    // 索引字段的起始值。
     private final D_Constant val;
 
-
     public A_SelectUsingIndex_RORecordScan(HeapRWRecordScan ts, RWIndexScan idx, D_Constant val) {
-        this.ts = ts;
+        super(ts);
         this.idx = idx;
         this.val = val;
         seekToQueryStart();
     }
 
+    @Override
     public void seekToQueryStart() {
         idx.seek(val);
     }
 
+    @Override
     public boolean next() {
         boolean ok = idx.hasNext();
         if (ok) {
             RecordKey recordKey = idx.next();
-            ts.seekTo(recordKey);
+            ((HeapRWRecordScan) s).seekTo(recordKey);
         }
         return ok;
     }
 
-
-    public int getInt(String fldname) {
-        return ts.getInt(fldname);
-    }
-
-    public String getString(String fldname) {
-        return ts.getString(fldname);
-    }
-
-
-    public D_Constant getVal(String fldname) {
-        return ts.getVal(fldname);
-    }
-
-
-    public boolean hasField(String fldname) {
-        return ts.hasField(fldname);
-    }
-
-
+    @Override
     public void close() {
         idx.close();
-        ts.close();
+        super.close();
     }
 }

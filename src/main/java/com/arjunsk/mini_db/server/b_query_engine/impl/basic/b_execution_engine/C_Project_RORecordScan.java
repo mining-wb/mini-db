@@ -9,8 +9,7 @@ import java.util.List;
  * 对应于<i>project</i>关系代数操作符的扫描类。
  * 除了hasField方法外，所有方法都将工作委托给底层扫描。
  */
-public class C_Project_RORecordScan implements RORecordScan {
-    private final RORecordScan s;
+public class C_Project_RORecordScan extends BaseRecordScan {
     private final List<String> fieldlist;
 
     /**
@@ -20,18 +19,11 @@ public class C_Project_RORecordScan implements RORecordScan {
      * @param fieldlist 字段名列表
      */
     public C_Project_RORecordScan(RORecordScan s, List<String> fieldlist) {
-        this.s = s;
+        super(s);
         this.fieldlist = fieldlist;
     }
 
-    public void seekToQueryStart() {
-        s.seekToQueryStart();
-    }
-
-    public boolean next() {
-        return s.next();
-    }
-
+    @Override
     public int getInt(String fldname) {
         if (hasField(fldname))
             return s.getInt(fldname);
@@ -39,6 +31,7 @@ public class C_Project_RORecordScan implements RORecordScan {
             throw new RuntimeException("field " + fldname + " not found.");
     }
 
+    @Override
     public String getString(String fldname) {
         if (hasField(fldname))
             return s.getString(fldname);
@@ -46,6 +39,7 @@ public class C_Project_RORecordScan implements RORecordScan {
             throw new RuntimeException("field " + fldname + " not found.");
     }
 
+    @Override
     public D_Constant getVal(String fldname) {
         if (hasField(fldname))
             return s.getVal(fldname);
@@ -53,11 +47,8 @@ public class C_Project_RORecordScan implements RORecordScan {
             throw new RuntimeException("field " + fldname + " not found.");
     }
 
+    @Override
     public boolean hasField(String fldname) {
         return fieldlist.contains(fldname);
-    }
-
-    public void close() {
-        s.close();
     }
 }

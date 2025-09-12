@@ -13,9 +13,8 @@ import com.arjunsk.mini_db.server.d_storage_engine.impl.data.heap.page.RecordKey
  * 对应于<i>select</i>关系代数操作符的扫描类。除了next方法外，
  * 所有方法都将工作委托给底层扫描。
  */
-public class A_Select_RWRecordScan implements RWRecordScan {
+public class A_Select_RWRecordScan extends BaseRecordScan implements RWRecordScan {
 
-  private RORecordScan s;
   private A_Predicate pred;
 
   /**
@@ -25,16 +24,11 @@ public class A_Select_RWRecordScan implements RWRecordScan {
    * @param pred 选择谓词
    */
   public A_Select_RWRecordScan(RORecordScan s, A_Predicate pred) {
-    this.s = s;
+    super(s);
     this.pred = pred;
   }
 
-  // 扫描方法
-
-  public void seekToQueryStart() {
-    s.seekToQueryStart();
-  }
-
+  @Override
   public boolean next() {
     while (s.next()) {
       if (pred.isSatisfied(s)) {
@@ -42,26 +36,6 @@ public class A_Select_RWRecordScan implements RWRecordScan {
       }
     }
     return false;
-  }
-
-  public int getInt(String fldname) {
-    return s.getInt(fldname);
-  }
-
-  public String getString(String fldname) {
-    return s.getString(fldname);
-  }
-
-  public D_Constant getVal(String fldname) {
-    return s.getVal(fldname);
-  }
-
-  public boolean hasField(String fldname) {
-    return s.hasField(fldname);
-  }
-
-  public void close() {
-    s.close();
   }
 
   //--------------- 读写数据记录扫描方法
@@ -73,37 +47,43 @@ public class A_Select_RWRecordScan implements RWRecordScan {
    * Transaction)}
    */
 
-
+  @Override
   public void setInt(String fldname, int val) {
     RWRecordScan us = (RWRecordScan) s;
     us.setInt(fldname, val);
   }
 
+  @Override
   public void setString(String fldname, String val) {
     RWRecordScan us = (RWRecordScan) s;
     us.setString(fldname, val);
   }
 
+  @Override
   public void setVal(String fldname, D_Constant val) {
     RWRecordScan us = (RWRecordScan) s;
     us.setVal(fldname, val);
   }
 
+  @Override
   public void delete() {
     RWRecordScan us = (RWRecordScan) s;
     us.delete();
   }
 
+  @Override
   public void seekToInsertStart() {
     RWRecordScan us = (RWRecordScan) s;
     us.seekToInsertStart();
   }
 
+  @Override
   public RecordKey getRid() {
     RWRecordScan us = (RWRecordScan) s;
     return us.getRid();
   }
 
+  @Override
   public void seekTo(RecordKey recordKey) {
     RWRecordScan us = (RWRecordScan) s;
     us.seekTo(recordKey);
