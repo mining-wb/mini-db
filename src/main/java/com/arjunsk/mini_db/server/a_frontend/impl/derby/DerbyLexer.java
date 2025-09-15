@@ -24,7 +24,9 @@ public class DerbyLexer {
     public DerbyLexer(String s) {
         initKeywords();
         tok = new StreamTokenizer(new StringReader(s));
-        tok.ordinaryChar('.');   // 不允许标识符中的"."
+        // 默认情况下，StreamTokenizer 会把 . 当作数字的一部分（比如识别 3.14）。在 SQL 里，
+        //. 通常表示表名.字段名（比如 student.name）。这里的意思是：不要把 . 当作数字里的小数点，而是单独当作一个分隔符。
+        tok.ordinaryChar('.');   
         tok.wordChars('_', '_'); // 允许标识符中的"_"
         tok.lowerCaseMode(true); // 标识符和关键字被转换
         nextToken();
@@ -52,41 +54,40 @@ public class DerbyLexer {
     }
 
     /**
-     * Returns true if the current token is a string.
+     * 如果当前令牌是字符串，则返回true。
      *
-     * @return true if the current token is a string
+     * @return 如果当前令牌是字符串则返回true
      */
     public boolean matchStringConstant() {
         return '\'' == (char) tok.ttype;
     }
 
     /**
-     * Returns true if the current token is the specified keyword.
+     * 如果当前令牌是指定的关键字，则返回true。
      *
-     * @param w the keyword string
-     * @return true if that keyword is the current token
+     * @param w 关键字字符串
+     * @return 如果该关键字是当前令牌则返回true
      */
     public boolean matchKeyword(String w) {
         return tok.ttype == StreamTokenizer.TT_WORD && tok.sval.equals(w);
     }
 
     /**
-     * Returns true if the current token is a legal identifier.
+     * 如果当前令牌是合法的标识符，则返回true。
      *
-     * @return true if the current token is an identifier
+     * @return 如果当前令牌是标识符则返回true
      */
     public boolean matchId() {
         return tok.ttype == StreamTokenizer.TT_WORD && !keywords.contains(tok.sval);
     }
 
-//Methods to "eat" the current token
+// 消费当前令牌的方法
 
     /**
-     * Throws an exception if the current token is not the
-     * specified delimiter.
-     * Otherwise, moves to the next token.
+     * 如果当前令牌不是指定的分隔符，则抛出异常。
+     * 否则，移动到下一个令牌。
      *
-     * @param d a character denoting the delimiter
+     * @param d 表示分隔符的字符
      */
     public void eatDelim(char d) {
         if (!matchDelim(d))
@@ -95,11 +96,10 @@ public class DerbyLexer {
     }
 
     /**
-     * Throws an exception if the current token is not
-     * an integer.
-     * Otherwise, returns that integer and moves to the next token.
+     * 如果当前令牌不是整数，则抛出异常。
+     * 否则，返回该整数并移动到下一个令牌。
      *
-     * @return the integer value of the current token
+     * @return 当前令牌的整数值
      */
     public int eatIntConstant() {
         if (!matchIntConstant())
@@ -110,26 +110,24 @@ public class DerbyLexer {
     }
 
     /**
-     * Throws an exception if the current token is not
-     * a string.
-     * Otherwise, returns that string and moves to the next token.
+     * 如果当前令牌不是字符串，则抛出异常。
+     * 否则，返回该字符串并移动到下一个令牌。
      *
-     * @return the string value of the current token
+     * @return 当前令牌的字符串值
      */
     public String eatStringConstant() {
         if (!matchStringConstant())
             throw new BadSyntaxException();
-        String s = tok.sval; //constants are not converted to lower case
+        String s = tok.sval; // 常量不会转换为小写
         nextToken();
         return s;
     }
 
     /**
-     * Throws an exception if the current token is not the
-     * specified keyword.
-     * Otherwise, moves to the next token.
+     * 如果当前令牌不是指定的关键字，则抛出异常。
+     * 否则，移动到下一个令牌。
      *
-     * @param w the keyword string
+     * @param w 关键字字符串
      */
     public void eatKeyword(String w) {
         if (!matchKeyword(w))
@@ -138,12 +136,10 @@ public class DerbyLexer {
     }
 
     /**
-     * Throws an exception if the current token is not
-     * an identifier.
-     * Otherwise, returns the identifier string
-     * and moves to the next token.
+     * 如果当前令牌不是标识符，则抛出异常。
+     * 否则，返回标识符字符串并移动到下一个令牌。
      *
-     * @return the string value of the current token
+     * @return 当前令牌的字符串值
      */
     public String eatId() {
         if (!matchId())

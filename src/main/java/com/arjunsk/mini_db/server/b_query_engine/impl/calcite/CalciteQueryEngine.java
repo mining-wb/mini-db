@@ -25,7 +25,6 @@ import lombok.SneakyThrows;
 import org.apache.calcite.jdbc.CalciteConnection;
 import org.apache.calcite.schema.SchemaPlus;
 import org.apache.calcite.sql.type.SqlTypeName;
-import org.apache.shardingsphere.sql.parser.mysql.parser.MySQLParser;
 
 /**
  * 使用Calcite解析器和计划器的查询引擎实现。
@@ -46,7 +45,6 @@ public class CalciteQueryEngine implements IQueryEngine {
   /**
    * 仅支持 DML 和查询
    */
-  @Override
   public Object execute(String sql) {
     if (isDDL(sql)) {
       throw new UnsupportedOperationException("DDL not supported in Calcite engine. Use BasicQueryEngine instead.");

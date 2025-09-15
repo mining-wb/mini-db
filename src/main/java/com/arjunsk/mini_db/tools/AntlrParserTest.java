@@ -1,9 +1,10 @@
-package com.arjunsk.mini_db.server.a_frontend.impl.mysql;
+package com.arjunsk.mini_db.tools;
 
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.apache.shardingsphere.sql.parser.autogen.MySQLStatementParser;
 import org.apache.shardingsphere.sql.parser.mysql.parser.MySQLLexer;
+import com.arjunsk.mini_db.server.a_frontend.impl.mysql.MySqlStatementVisitor;
 
 /**
  * 验证ANTLR工作正常的测试。

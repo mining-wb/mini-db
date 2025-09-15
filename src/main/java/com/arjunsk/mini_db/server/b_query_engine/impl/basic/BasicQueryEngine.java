@@ -100,6 +100,7 @@ public class BasicQueryEngine implements IQueryEngine {
         }
     }
 
+    @Override
     public void close() {
         System.out.println("正在关闭");
     }
@@ -144,7 +145,6 @@ public class BasicQueryEngine implements IQueryEngine {
     /**
      * 仅支持 DDL
      */
-    @Override
     public Object execute(String sql) {
         if (!isDDL(sql)) {
             throw new UnsupportedOperationException("DML not supported in BasicQuery engine. Use CalciteQueryEngine instead.");
@@ -162,6 +162,7 @@ public class BasicQueryEngine implements IQueryEngine {
                 || normalizedSql.startsWith("DROP TABLE")
                 || normalizedSql.startsWith("ALTER TABLE");
     }
+
 }
 
 

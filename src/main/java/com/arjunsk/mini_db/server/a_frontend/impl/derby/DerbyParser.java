@@ -12,7 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * SimpleDB解析器
+ * SimpleDB解析器。
+ * 语法分析，按照 SQL 的语法规则把 token 组合成 语法树/命令对象。
  */
 public class DerbyParser implements IParser {
     private DerbyLexer lex;

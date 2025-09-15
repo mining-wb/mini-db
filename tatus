@@ -1,0 +1,5 @@
+[33ma6a60ed[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmaster[m[33m)[m 修复索引功能并清理debug语句
+[33md357033[m feat: 实现完善的错误处理系统
+[33mf7bfa1d[m 增加测试用例
+[33mada4730[m 修复IndexOutOfBoundsException问题并优化错误处理
+[33madd2436[m 引擎注释添加
