@@ -54,14 +54,23 @@ public class BetterUpdatePlanner implements UpdatePlanner {
             fields = p.schema().fields();
         }
 
-        // then modify each field, inserting an index record if appropriate
-        RecordKey recordKey = scan.getRid();
+        // Get index information before inserting data
         Map<String, IndexInfo> indexes = mdm.getIndexInfo(tblname, tx);
+        
+        // Insert all field values first
         Iterator<D_Constant> valIter = data.vals().iterator();
         for (String fldname : fields) {
             D_Constant val = valIter.next();
             scan.setVal(fldname, val);
-
+        }
+        
+        // Get the record key after all data is inserted
+        RecordKey recordKey = scan.getRid();
+        
+        // Now update all indexes with the inserted data
+        valIter = data.vals().iterator();
+        for (String fldname : fields) {
+            D_Constant val = valIter.next();
             IndexInfo ii = indexes.get(fldname);
             if (ii != null) {
                 RWIndexScan idx = ii.open();

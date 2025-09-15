@@ -53,12 +53,19 @@ public class BTreeLeaf {
      */
     public boolean next() {
         currentslot++;
-        if (currentslot >= contents.getNumRecs())
+        if (currentslot >= contents.getNumRecs()) {
             return tryOverflow();
-        else if (contents.getDataVal(currentslot).equals(searchkey))
+        } else if (contents.getDataVal(currentslot).equals(searchkey)) {
             return true;
-        else
+        } else {
+            // 如果当前记录的值不等于搜索键，检查是否应该停止
+            D_Constant currentVal = contents.getDataVal(currentslot);
+            if (currentVal.compareTo(searchkey) > 0) {
+                // 当前值大于搜索键，说明没有更多匹配的记录
+                return false;
+            }
             return tryOverflow();
+        }
     }
 
     /**
@@ -148,6 +155,11 @@ public class BTreeLeaf {
         BlockId nextblk = new BlockId(filename, flag);
         contents = new BTPage(tx, nextblk, recordValueLayout);
         currentslot = 0;
-        return true;
+        
+        // 检查新块中是否有匹配的记录
+        if (contents.getNumRecs() > 0 && contents.getDataVal(0).equals(searchkey)) {
+            return true;
+        }
+        return false;
     }
 }

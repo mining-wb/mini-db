@@ -69,11 +69,17 @@ public class BasicBPlusTreeIndex implements RWIndexScan {
 
     public void seek(D_Constant key) {
         close();
-        BTreeDir root = new BTreeDir(tx, rootblk, dirRecordValueLayout);
-        int blknum = root.search(key);
-        root.close();
-        BlockId leafblk = new BlockId(leaftbl, blknum);
-        leaf = new BTreeLeaf(tx, leafblk, leafRecordValueLayout, key);
+        BTreeDir root = null;
+        try {
+            root = new BTreeDir(tx, rootblk, dirRecordValueLayout);
+            int blknum = root.search(key);
+            BlockId leafblk = new BlockId(leaftbl, blknum);
+            leaf = new BTreeLeaf(tx, leafblk, leafRecordValueLayout, key);
+        } finally {
+            if (root != null) {
+                root.close();
+            }
+        }
     }
 
     /**
@@ -98,14 +104,24 @@ public class BasicBPlusTreeIndex implements RWIndexScan {
 
     public void insert(D_Constant key, RecordKey value) {
         seek(key);
-        DirEntry e = leaf.insert(value);
-        leaf.close();
-        if (e == null) return;
+        DirEntry e = null;
+        BTreeDir root = null;
+        
+        try {
+            e = leaf.insert(value);
+            if (e == null) return;
 
-        BTreeDir root = new BTreeDir(tx, rootblk, dirRecordValueLayout);
-        DirEntry e2 = root.insert(e);
-        if (e2 != null) root.makeNewRoot(e2);
-        root.close();
+            root = new BTreeDir(tx, rootblk, dirRecordValueLayout);
+            DirEntry e2 = root.insert(e);
+            if (e2 != null) root.makeNewRoot(e2);
+        } finally {
+            if (leaf != null) {
+                leaf.close();
+            }
+            if (root != null) {
+                root.close();
+            }
+        }
     }
 
     /**
@@ -116,8 +132,13 @@ public class BasicBPlusTreeIndex implements RWIndexScan {
      */
     public void delete(D_Constant key, RecordKey value) {
         seek(key);
-        leaf.delete(value);
-        leaf.close();
+        try {
+            leaf.delete(value);
+        } finally {
+            if (leaf != null) {
+                leaf.close();
+            }
+        }
     }
 
     /**

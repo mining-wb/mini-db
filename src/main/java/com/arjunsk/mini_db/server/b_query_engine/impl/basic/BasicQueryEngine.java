@@ -28,6 +28,7 @@ public class BasicQueryEngine implements IQueryEngine {
     private final BufferMgr bm;
     private final BasicPlanner planner;
     private final StorageEngine storageEngine; // 新增：统一存储引擎
+    private final MetadataMgr mdm; // 新增：元数据管理器
 
     public BasicQueryEngine(String dirname) {
         File dbDirectory = new File(dirname);
@@ -39,7 +40,7 @@ public class BasicQueryEngine implements IQueryEngine {
         
         Transaction tx = newTx();
 
-        MetadataMgr mdm = new MetadataMgr(fm.isNew(), tx);
+        mdm = new MetadataMgr(fm.isNew(), tx);
         QueryPlanner qp = new BetterQueryPlanner(mdm);
         UpdatePlanner up = new BetterUpdatePlanner(mdm);
         planner = new BasicPlanner(qp, up);
@@ -109,6 +110,14 @@ public class BasicQueryEngine implements IQueryEngine {
 
     public FileMgr fileMgr() {
         return fm;
+    }
+    
+    /**
+     * 获取元数据管理器
+     * @return 元数据管理器实例
+     */
+    public MetadataMgr getMetadataMgr() {
+        return mdm;
     }
     
     /**

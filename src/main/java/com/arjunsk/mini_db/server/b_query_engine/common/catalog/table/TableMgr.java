@@ -39,9 +39,32 @@ public class TableMgr {
     fcatTableDefinition.addIntField("offset");
     fcatRecordValueLayout = new TablePhysicalLayout(fcatTableDefinition);
 
-    if (isNew) {
-      createTable("minidb_tables", tcatTableDefinition, tx);
-      createTable("minidb_columns", fcatTableDefinition, tx);
+    // 统一处理：检查并创建缺失的系统表
+    ensureSystemTableExists("minidb_tables", tcatTableDefinition, tx);
+    ensureSystemTableExists("minidb_columns", fcatTableDefinition, tx);
+  }
+
+  /**
+   * 确保系统表存在，如果不存在则创建
+   * @param tblname 表名
+   * @param sch 表结构
+   * @param tx 事务
+   */
+  private void ensureSystemTableExists(String tblname, TableDefinition sch, Transaction tx) {
+    String filename = tblname + ".tbl";
+    
+    // 如果表文件不存在，则创建
+    if (tx.blockCount(filename) == 0) {
+      TablePhysicalLayout recordValueLayout = new TablePhysicalLayout(sch);
+      
+      // 创建数据文件
+      com.arjunsk.mini_db.server.d_storage_engine.common.file.BlockId blk = tx.append(filename);
+      com.arjunsk.mini_db.server.d_storage_engine.impl.data.heap.page.HeapRecordPageImpl page = 
+          new com.arjunsk.mini_db.server.d_storage_engine.impl.data.heap.page.HeapRecordPageImpl(tx, blk, recordValueLayout);
+      page.format();
+      tx.unpin(blk);
+      
+      System.out.println("已创建系统表: " + tblname);
     }
   }
 
@@ -195,6 +218,7 @@ public class TableMgr {
       }
     }
     fcat.close();
+    
     return new TablePhysicalLayout(sch, offsets, size);
   }
 
@@ -258,6 +282,10 @@ public class TableMgr {
     }
     tcat.close();
 
+    // 重要：处理现有数据 - 将旧格式的记录转换为新格式
+    // 实现数据迁移：备份现有数据，然后重新插入到新格式中
+    migrateExistingData(tblname, currentLayout, tx);
+
     System.out.println("成功向表 '" + tblname + "' 添加列 '" + columnName + "' (" + columnType + ")");
   }
 
@@ -281,4 +309,76 @@ public class TableMgr {
     fcat.close();
     return false;
   }
+
+  /**
+   * 迁移现有数据以适应新的表结构
+   * 这是一个简化的实现：备份现有数据，清空表，然后重新插入
+   *
+   * @param tblname 表名
+   * @param oldLayout 旧的表布局
+   * @param tx 事务
+   */
+  private void migrateExistingData(String tblname, TablePhysicalLayout oldLayout, Transaction tx) {
+    try {
+      System.out.println("开始数据迁移：备份现有数据...");
+      
+      // 1. 备份现有数据
+      java.util.List<java.util.Map<String, Object>> backupData = new java.util.ArrayList<>();
+      HeapRWRecordScan oldScan = new HeapRWRecordScan(tx, tblname, oldLayout);
+      
+      while (oldScan.next()) {
+        java.util.Map<String, Object> record = new java.util.HashMap<>();
+        for (String fieldName : oldLayout.schema().fields()) {
+          if (oldLayout.schema().type(fieldName) == 4) { // INTEGER
+            record.put(fieldName, oldScan.getInt(fieldName));
+          } else { // VARCHAR
+            record.put(fieldName, oldScan.getString(fieldName));
+          }
+        }
+        backupData.add(record);
+      }
+      oldScan.close();
+      
+      System.out.println("备份了 " + backupData.size() + " 条记录");
+      
+      // 2. 清空表（删除所有数据）
+      if (!backupData.isEmpty()) {
+        System.out.println("清空表以准备数据迁移...");
+        HeapRWRecordScan clearScan = new HeapRWRecordScan(tx, tblname, oldLayout);
+        while (clearScan.next()) {
+          clearScan.delete();
+        }
+        clearScan.close();
+      }
+      
+      // 3. 使用新布局重新插入数据
+      if (!backupData.isEmpty()) {
+        System.out.println("使用新布局重新插入数据...");
+        TablePhysicalLayout newLayout = getLayout(tblname, tx);
+        HeapRWRecordScan newScan = new HeapRWRecordScan(tx, tblname, newLayout);
+        
+        for (java.util.Map<String, Object> record : backupData) {
+          newScan.seekToInsertStart();
+          for (String fieldName : newLayout.schema().fields()) {
+            if (record.containsKey(fieldName)) {
+              if (newLayout.schema().type(fieldName) == 4) { // INTEGER
+                newScan.setInt(fieldName, (Integer) record.get(fieldName));
+              } else { // VARCHAR
+                newScan.setString(fieldName, (String) record.get(fieldName));
+              }
+            }
+            // 新添加的列会自动使用默认值（0 或 ""）
+          }
+        }
+        newScan.close();
+        System.out.println("数据迁移完成，重新插入了 " + backupData.size() + " 条记录");
+      }
+      
+    } catch (Exception e) {
+      System.err.println("数据迁移失败: " + e.getMessage());
+      e.printStackTrace();
+      throw new RuntimeException("数据迁移失败", e);
+    }
+  }
+
 }

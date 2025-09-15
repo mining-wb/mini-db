@@ -117,7 +117,6 @@ public class MySqlStatementVisitor extends MySQLStatementBaseVisitor {
         
         // 简化处理：从整个上下文中解析ADD COLUMN信息
         String alterText = ctx.getText();
-        System.out.println("DEBUG: ALTER TABLE text = '" + alterText + "'");
         
         // 由于解析器可能没有正确处理空格，我们需要手动解析
         // 查找 "ADDCOLUMN" 或 "ADD COLUMN" 模式
@@ -128,7 +127,6 @@ public class MySqlStatementVisitor extends MySQLStatementBaseVisitor {
         if (upperText.contains("ADDCOLUMN")) {
             addIndex = upperText.indexOf("ADDCOLUMN");
             String afterAdd = alterText.substring(addIndex + "ADDCOLUMN".length());
-            System.out.println("DEBUG: After ADDCOLUMN = '" + afterAdd + "'");
             
             // 解析列名和类型
             if (afterAdd.length() > 0) {
@@ -151,21 +149,14 @@ public class MySqlStatementVisitor extends MySQLStatementBaseVisitor {
                         this.alterColumnType = "int";
                     }
                 }
-                System.out.println("DEBUG: Final - column: '" + this.alterColumnName + "', type: '" + this.alterColumnType + "'");
             }
         } else if (upperText.contains("ADD COLUMN")) {
             addIndex = upperText.indexOf("ADD COLUMN");
             String afterAdd = alterText.substring(addIndex + "ADD COLUMN".length()).trim();
-            System.out.println("DEBUG: After ADD COLUMN = '" + afterAdd + "'");
             String[] parts = afterAdd.split("\\s+");
-            System.out.println("DEBUG: Parts length = " + parts.length);
-            for (int i = 0; i < parts.length; i++) {
-                System.out.println("DEBUG: parts[" + i + "] = '" + parts[i] + "'");
-            }
             if (parts.length >= 2) {
                 this.alterColumnName = parts[0];
                 this.alterColumnType = parts[1];
-                System.out.println("DEBUG: Final - column: '" + this.alterColumnName + "', type: '" + this.alterColumnType + "'");
             }
         }
         

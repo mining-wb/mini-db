@@ -65,7 +65,11 @@ public class TablePhysicalLayout {
      * @return 该字段在记录中的偏移量
      */
     public int offset(String fldname) {
-        return offsets.get(fldname);
+        Integer offset = offsets.get(fldname);
+        if (offset == null) {
+            throw new RuntimeException("字段 '" + fldname + "' 在表布局中不存在。可用字段: " + offsets.keySet());
+        }
+        return offset;
     }
 
     /**

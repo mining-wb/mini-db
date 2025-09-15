@@ -39,10 +39,11 @@ public class StoragePlanExecutor {
      */
     public synchronized TableDto executeQueryPlan(Plan plan) {
         long startTime = System.currentTimeMillis();
+        RORecordScan scan = null;
         
         try {
             // 打开执行计划
-            RORecordScan scan = plan.open();
+            scan = plan.open();
             
             // 获取列名
             List<String> columnNames = plan.schema().fields();
@@ -51,17 +52,32 @@ public class StoragePlanExecutor {
             List<List<String>> rows = new ArrayList<>();
             int recordCount = 0;
             
-            while (scan.next()) {
-                List<String> row = new ArrayList<>();
-                for (String field : columnNames) {
-                    row.add(scan.getVal(field).toString());
+            // 添加内存保护：限制最大记录数
+            final int MAX_RECORDS = 10000;
+            
+            while (scan.next() && recordCount < MAX_RECORDS) {
+                try {
+                    List<String> row = new ArrayList<>();
+                    for (String field : columnNames) {
+                        Object val = scan.getVal(field);
+                        row.add(val != null ? val.toString() : "null");
+                    }
+                    rows.add(row);
+                    recordCount++;
+                    
+                    // 每处理1000条记录进行一次垃圾回收提示
+                    if (recordCount % 1000 == 0) {
+                        System.gc();
+                    }
+                } catch (Exception e) {
+                    System.err.println("处理记录 " + recordCount + " 时出错: " + e.getMessage());
+                    // 继续处理下一条记录
                 }
-                rows.add(row);
-                recordCount++;
             }
             
-            // 关闭扫描
-            scan.close();
+            if (recordCount >= MAX_RECORDS) {
+                System.err.println("警告：查询结果被限制在 " + MAX_RECORDS + " 条记录以内");
+            }
             
             // 更新统计信息
             long endTime = System.currentTimeMillis();
@@ -72,6 +88,15 @@ public class StoragePlanExecutor {
         } catch (Exception e) {
             executionStats.addError();
             throw new RuntimeException("执行查询计划失败", e);
+        } finally {
+            // 确保扫描被正确关闭
+            if (scan != null) {
+                try {
+                    scan.close();
+                } catch (Exception e) {
+                    System.err.println("关闭扫描时出错: " + e.getMessage());
+                }
+            }
         }
     }
     
