@@ -316,7 +316,9 @@ public class DebugTool {
                 System.out.println("  查询成功，无结果");
             }
         } catch (Exception e) {
-            System.out.println("  查询失败: " + e.getMessage());
+            System.out.println("  查询失败: " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));
+            // 不再打印堆栈跟踪，避免红色错误信息
+            // e.printStackTrace();
         }
         System.out.println();
     }
@@ -335,7 +337,9 @@ public class DebugTool {
                 System.out.println("  执行成功");
             }
         } catch (Exception e) {
-            System.out.println("  执行失败: " + e.getMessage());
+            System.out.println("  执行失败: " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));
+            // 不再打印堆栈跟踪，避免红色错误信息
+            // e.printStackTrace();
         }
         System.out.println();
     }

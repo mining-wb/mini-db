@@ -1,11 +1,11 @@
-@startuml Storage Engine Scan Flow
+@startuml 整体架构图
 !pragma layout smetana
 
 
-package QueryEngine
-package StorageEngine
-package CLI
-package Parser
+package "查询引擎" as QueryEngine
+package "存储引擎" as StorageEngine
+package "命令行界面" as CLI
+package "解析器" as Parser
 
 
 CLI --> QueryEngine

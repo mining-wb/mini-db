@@ -1,16 +1,16 @@
-@startuml Calcite Query Flow
+@startuml Calcite查询流程
 !pragma layout smetana
 
 
-package CalciteEnumerator
-package CalciteTable
-package CalciteSchema
-package JDBC_Schema
-package Calcite_JDBC_Schema_Proxy
-package JDBC_Query
-package ResultSet
-package MetadataMgr_TableCatalog
-package RW_HeapRecordScan
+package "Calcite枚举器" as CalciteEnumerator
+package "Calcite表" as CalciteTable
+package "Calcite模式" as CalciteSchema
+package "JDBC模式" as JDBC_Schema
+package "Calcite_JDBC模式代理" as Calcite_JDBC_Schema_Proxy
+package "JDBC查询" as JDBC_Query
+package "结果集" as ResultSet
+package "元数据管理器_表目录" as MetadataMgr_TableCatalog
+package "读写堆记录扫描" as RW_HeapRecordScan
 
 
 CalciteEnumerator <..> MetadataMgr_TableCatalog
@@ -26,7 +26,7 @@ Calcite_JDBC_Schema_Proxy ..> JDBC_Query
 JDBC_Query ..> ResultSet
 
 note right of RW_HeapRecordScan
-  Storage Engine
+  存储引擎
 end note
 
 @enduml

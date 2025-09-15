@@ -122,8 +122,11 @@ public class HeapRecordPageImpl {
   private int searchAfter(int slot, int flag) {
     slot++;
     while (isValidSlot(slot)) {
-      if (tx.getInt(blockId, offset(slot)) == flag) {
-        return slot;
+      // 在访问之前再次检查当前slot是否在有效范围内
+      if (offset(slot) + 4 <= tx.blockSize()) { // 4是int的大小
+        if (tx.getInt(blockId, offset(slot)) == flag) {
+          return slot;
+        }
       }
       slot++;
     }
@@ -131,7 +134,8 @@ public class HeapRecordPageImpl {
   }
 
   private boolean isValidSlot(int slot) {
-    return offset(slot + 1) <= tx.blockSize();
+    // 检查slot的起始位置和整个slot的大小是否都在页面范围内
+    return offset(slot) >= 0 && offset(slot) + recordValueLayout.slotSize() <= tx.blockSize();
   }
 
   private int offset(int slot) {

@@ -21,6 +21,13 @@ public class Transaction {
 
     public Transaction(FileMgr fm) {
         this.fm = fm;
+        this.bm = null; // 暂时设为null，后续可以扩展
+        txnum = nextTxNumber();
+    }
+    
+    public Transaction(FileMgr fm, BufferMgr bm) {
+        this.fm = fm;
+        this.bm = bm;
         txnum = nextTxNumber();
     }
 
@@ -45,7 +52,12 @@ public class Transaction {
      *
      * @param blk 磁盘块的引用
      */
-    public void pin(BlockId blk) {
+    public Page pin(BlockId blk) {
+        if (bm != null) {
+            return bm.pin(blk);
+        }
+        // 如果没有BufferMgr，直接返回空页面
+        return new Page(fm.blockSize());
     }
 
     /**
@@ -56,18 +68,43 @@ public class Transaction {
      * @param blk 磁盘块的引用
      */
     public void unpin(BlockId blk) {
+        if (bm != null) {
+            bm.unpin(blk);
+        }
     }
 
     public synchronized int getInt(BlockId blk, int offset) {
-        Page contents = new Page(fm.blockSize());
-        fm.read(blk, contents);
-        return contents.getInt(offset);
+        if (bm != null) {
+            // 使用BufferMgr获取页面
+            Page contents = bm.pin(blk);
+            try {
+                return contents.getInt(offset);
+            } finally {
+                bm.unpin(blk);
+            }
+        } else {
+            // 回退到直接文件访问
+            Page contents = new Page(fm.blockSize());
+            fm.read(blk, contents);
+            return contents.getInt(offset);
+        }
     }
 
     public synchronized String getString(BlockId blk, int offset) {
-        Page contents = new Page(fm.blockSize());
-        fm.read(blk, contents);
-        return contents.getString(offset);
+        if (bm != null) {
+            // 使用BufferMgr获取页面
+            Page contents = bm.pin(blk);
+            try {
+                return contents.getString(offset);
+            } finally {
+                bm.unpin(blk);
+            }
+        } else {
+            // 回退到直接文件访问
+            Page contents = new Page(fm.blockSize());
+            fm.read(blk, contents);
+            return contents.getString(offset);
+        }
     }
 
     /**
@@ -84,11 +121,22 @@ public class Transaction {
      * @param val    要存储的值
      */
     public synchronized void setInt(BlockId blk, int offset, int val) {
-        Page contents = new Page(fm.blockSize());
-        fm.read(blk, contents);
-
-        contents.setInt(offset, val);
-        fm.write(blk, contents);
+        if (bm != null) {
+            // 使用BufferMgr获取页面
+            Page contents = bm.pin(blk);
+            try {
+                contents.setInt(offset, val);
+                bm.markDirty(blk);
+            } finally {
+                bm.unpin(blk);
+            }
+        } else {
+            // 回退到直接文件访问
+            Page contents = new Page(fm.blockSize());
+            fm.read(blk, contents);
+            contents.setInt(offset, val);
+            fm.write(blk, contents);
+        }
     }
 
     /**
@@ -105,11 +153,22 @@ public class Transaction {
      * @param val    要存储的值
      */
     public synchronized void setString(BlockId blk, int offset, String val) {
-        Page contents = new Page(fm.blockSize());
-        fm.read(blk, contents);
-
-        contents.setString(offset, val);
-        fm.write(blk, contents);
+        if (bm != null) {
+            // 使用BufferMgr获取页面
+            Page contents = bm.pin(blk);
+            try {
+                contents.setString(offset, val);
+                bm.markDirty(blk);
+            } finally {
+                bm.unpin(blk);
+            }
+        } else {
+            // 回退到直接文件访问
+            Page contents = new Page(fm.blockSize());
+            fm.read(blk, contents);
+            contents.setString(offset, val);
+            fm.write(blk, contents);
+        }
     }
 
     /**

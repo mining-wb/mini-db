@@ -1,4 +1,3 @@
-## NOTE
+## 说明
 
-At present, we support DerbyDB & MySQL Dialect. In the future, we can add support for other Dialects
-using ANTLR.
+目前，我们支持DerbyDB和MySQL方言。将来，我们可以使用ANTLR添加对其他方言的支持。

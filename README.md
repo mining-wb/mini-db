@@ -1,10 +1,10 @@
 ## MiniDB
 
-A mini database that supports Btree Index, Planner and Parser.
+一个支持B树索引、查询计划器和解析器的小型数据库。
 
-## Sample Queries
+## 示例查询
 
-- Without Index
+- 无索引查询
 
 ```shell
 create table T1 ( A int, B varchar(9) );
@@ -14,7 +14,7 @@ select A,B from T1;
 select A,B from T1 where A=1;
 ```
 
-Output
+输出结果
 
 ```shell
 >
@@ -32,7 +32,7 @@ Output
 +---+-------+
 ```
 
-- With Index
+- 带索引查询
 
 ```shell
 create table T2 ( A int, B varchar(9) );
@@ -60,42 +60,42 @@ select A,B from T2 where A=1;
 +---+-------+
 ```
 
-**NOTE**: Delete the `minidb` data directory to start fresh.
+**注意**：删除`minidb`数据目录以重新开始。
 
-## Features
+## 功能特性
 
-- Frontend
-    - Naive Parser
-    - ANTLR MySQL Parser ([Apache ShardingSphere](https://shardingsphere.apache.org/) Parser Library)
+- **前端**
+    - 简单解析器
+    - ANTLR MySQL解析器（[Apache ShardingSphere](https://shardingsphere.apache.org/)解析器库）
 
-- Query Engine
-    - Basic Query Engine (Supporting Projection, Selection etc)
-    - Rule Based Planners (use BTree Index if available on that field)
-    - Calcite backed Query Engine (Currently supports ScannableTable and not ModifiableTable)
-    - Calcite Optimizer [Todo]
+- **查询引擎**
+    - 基础查询引擎（支持投影、选择等）
+    - 基于规则的查询计划器（如果字段上有B树索引则使用）
+    - Calcite支持的查询引擎（目前支持ScannableTable但不支持ModifiableTable）
+    - Calcite优化器 [待办]
 
-- Index
-    - Naive B+Tree Index
-    - Library backed B+Tree Index (davidmoten bplustree library, Delete not supported by library)
+- **索引**
+    - 简单B+树索引
+    - 库支持的B+树索引（davidmoten bplustree库，库不支持删除）
 
-- Storage Engine
-    - File Manager, Block, Page
+- **存储引擎**
+    - 文件管理器、块、页
 
-- CLI interface
+- **CLI界面**
 
-## TODO
+## 待办事项
 
-- Recovery Manager (WAL)
-- Transactions
-- Concurrency Manager
-- Buffer Manager
+- 恢复管理器（WAL）
+- 事务
+- 并发管理器
+- 缓冲区管理器
 
-## Notes
+## 说明
 
-This work is a derived from [SimpleDB](http://cs.bc.edu/~sciore/simpledb/)
+此工作衍生自[SimpleDB](http://cs.bc.edu/~sciore/simpledb/)
 
-## Current Limitations
+## 当前限制
 
-- Not implemented Primary Key, Unique Key etc.
-- If we create index after the data is inserted, there is some anomaly.
-- Currently only supports Varchar, int.
+- 未实现主键、唯一键等
+- 如果在插入数据后创建索引，存在一些异常
+- 目前仅支持Varchar、int类型

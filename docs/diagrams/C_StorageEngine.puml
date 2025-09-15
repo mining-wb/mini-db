@@ -1,12 +1,12 @@
-@startuml Storage Engine Scan Flow
+@startuml 存储引擎扫描流程
 !pragma layout smetana
 
 
-package HeapRecordScan
-package HeapRecordPageImpl
-package Transactions
-package FileManager
-package Page
+package "堆记录扫描" as HeapRecordScan
+package "堆记录页实现" as HeapRecordPageImpl
+package "事务" as Transactions
+package "文件管理器" as FileManager
+package "页面" as Page
 
 HeapRecordScan --> HeapRecordPageImpl
 

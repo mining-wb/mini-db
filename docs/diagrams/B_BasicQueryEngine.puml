@@ -1,20 +1,20 @@
-@startuml Basic Query Engine Flow
+@startuml 基础查询引擎流程
 !pragma layout smetana
 
-package BasicQueryEngine
-package BasicPlanner
-package Parser
-package QueryPlanner
-package UpdatePlanner
+package "基础查询引擎" as BasicQueryEngine
+package "基础计划器" as BasicPlanner
+package "解析器" as Parser
+package "查询计划器" as QueryPlanner
+package "更新计划器" as UpdatePlanner
 
 
-package SelectPlan
-package ProjectPlan
-package TablePlan
-package RW_HeapRecordScan
+package "选择计划" as SelectPlan
+package "投影计划" as ProjectPlan
+package "表计划" as TablePlan
+package "读写堆记录扫描" as RW_HeapRecordScan
 
-package R_ProjectScan
-package RW_SelectScan
+package "只读投影扫描" as R_ProjectScan
+package "读写选择扫描" as RW_SelectScan
 
 BasicQueryEngine --> BasicPlanner
 
@@ -35,11 +35,11 @@ TablePlan <.> RW_HeapRecordScan
 'RW_SelectScan -> RW_HeapRecordScan
 
 note right of RW_HeapRecordScan
-  Storage Engine
+  存储引擎
 end note
 
 note right of Parser
-  FrontEnd
+  前端
 end note
 
 @enduml
