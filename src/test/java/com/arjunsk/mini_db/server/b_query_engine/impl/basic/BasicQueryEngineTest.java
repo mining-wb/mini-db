@@ -5,8 +5,6 @@ import com.arjunsk.mini_db.server.b_query_engine.common.dto.TableDto;
 import org.junit.Before;
 import org.junit.Test;
 
-import static org.junit.Assert.*;
-
 public class BasicQueryEngineTest {
 
   private IQueryEngine queryEngine;
@@ -21,7 +19,6 @@ public class BasicQueryEngineTest {
   public void testCreateTable() {
     Object result = queryEngine.execute("CREATE TABLE T1 (A INT, B VARCHAR(20))");
     System.out.println(((TableDto)result).message);
-//    assertEquals("Table created successfully", result);
     // 进一步验证表是否实际创建
   }
 
@@ -30,8 +27,6 @@ public class BasicQueryEngineTest {
     queryEngine.execute("CREATE TABLE T1 (A INT, B VARCHAR(20))");
     Object result = queryEngine.execute("DROP TABLE T1");
     System.out.println(((TableDto)result).message);
-
-//    assertEquals("Table dropped successfully", result);
     // 进一步验证表是否实际删除
   }
 

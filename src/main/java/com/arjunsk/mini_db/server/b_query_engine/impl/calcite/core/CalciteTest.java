@@ -1,6 +1,7 @@
 package com.arjunsk.mini_db.server.b_query_engine.impl.calcite.core;
 
 import com.arjunsk.mini_db.cli.utils.TablePrinter;
+import com.arjunsk.mini_db.server.b_query_engine.impl.calcite.CalciteQueryEngine;
 import com.arjunsk.mini_db.server.d_storage_engine.common.file.FileMgr;
 import com.arjunsk.mini_db.server.d_storage_engine.common.transaction.d_buffer_mgr.BufferMgr;
 import com.arjunsk.mini_db.server.b_query_engine.common.catalog.MetadataMgr;
@@ -29,13 +30,13 @@ public class CalciteTest {
 
   public static int BLOCK_SIZE = 512;
   FileMgr fm;
-  BufferMgr bm;
+//  BufferMgr bm;
 
   public void run(String tableName, String schemaName) throws SQLException, ClassNotFoundException {
     //1. 初始化元数据管理器（目录）
-    File dbDirectory = new File("minidb");
+    File dbDirectory = new File("minidb_test_b");
     fm = new FileMgr(dbDirectory, BLOCK_SIZE);
-    bm = new BufferMgr(fm, 50); // 创建BufferMgr，缓存50个页
+//    bm = new BufferMgr(fm, 50); // 创建BufferMgr，缓存50个页
     Transaction tx1 = newTx();
     MetadataMgr mdm = new MetadataMgr(fm.isNew(), tx1);
     tx1.commit();
@@ -72,7 +73,7 @@ public class CalciteTest {
 
     // 5. 执行JDBC查询
     Statement statement = calciteConnection.createStatement();
-    String sql = "select A,B from " + schemaName + "." + tableName + " as e";
+    String sql = "select * from minidb_test_b.stu5";
     ResultSet rs = statement.executeQuery(sql);
 
     // 6. 打印
@@ -100,8 +101,8 @@ public class CalciteTest {
   }
 
   public static void main(String[] args) throws SQLException, ClassNotFoundException {
-    new CalciteTest().run("T1", "minidb");
-
+    CalciteQueryEngine queryEngine = new  CalciteQueryEngine("minidb_test_b");
+    queryEngine.execute("select * from stu5");
   }
 
 

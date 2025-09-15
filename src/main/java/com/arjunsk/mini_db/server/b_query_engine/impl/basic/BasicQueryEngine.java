@@ -131,6 +131,28 @@ public class BasicQueryEngine implements IQueryEngine {
             ((SimpleStorageEngine) storageEngine).printReplacementLog();
         }
     }
+
+    /**
+     * 仅支持 DDL
+     */
+    @Override
+    public Object execute(String sql) {
+        if (!isDDL(sql)) {
+            throw new UnsupportedOperationException("DML not supported in BasicQuery engine. Use CalciteQueryEngine instead.");
+        }
+        // 执行 DDL
+        return doUpdate(sql);
+    }
+
+    /**
+     * 判断是否为 DDL 语句
+     */
+    private boolean isDDL(String sql) {
+        String normalizedSql = sql.trim().toUpperCase();
+        return normalizedSql.startsWith("CREATE TABLE")
+                || normalizedSql.startsWith("DROP TABLE")
+                || normalizedSql.startsWith("ALTER TABLE");
+    }
 }
 
 

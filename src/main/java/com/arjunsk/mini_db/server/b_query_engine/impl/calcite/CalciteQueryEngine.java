@@ -1,5 +1,8 @@
 package com.arjunsk.mini_db.server.b_query_engine.impl.calcite;
 
+import com.arjunsk.mini_db.server.a_frontend.IParser;
+import com.arjunsk.mini_db.server.a_frontend.common.domain.commands.QueryData;
+import com.arjunsk.mini_db.server.a_frontend.impl.mysql.MySqlParser;
 import com.arjunsk.mini_db.server.b_query_engine.impl.calcite.core.B_Table;
 import com.arjunsk.mini_db.server.b_query_engine.impl.calcite.core.C_Schema;
 import com.arjunsk.mini_db.server.b_query_engine.impl.calcite.core.D_JavaSqlTypeToCalciteSqlTypeConversionRules;
@@ -14,10 +17,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Properties;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import com.arjunsk.mini_db.server.d_storage_engine.common.transaction.d_buffer_mgr.BufferMgr;
@@ -25,6 +25,7 @@ import lombok.SneakyThrows;
 import org.apache.calcite.jdbc.CalciteConnection;
 import org.apache.calcite.schema.SchemaPlus;
 import org.apache.calcite.sql.type.SqlTypeName;
+import org.apache.shardingsphere.sql.parser.mysql.parser.MySQLParser;
 
 /**
  * 使用Calcite解析器和计划器的查询引擎实现。
@@ -40,8 +41,28 @@ public class CalciteQueryEngine implements IQueryEngine {
   MetadataMgr mdm;
   Connection connection;
 
-  String tableName = "T1";
-  String schemaName = "minidb";
+  String schemaName;
+
+  /**
+   * 仅支持 DML 和查询
+   */
+  @Override
+  public Object execute(String sql) {
+    if (isDDL(sql)) {
+      throw new UnsupportedOperationException("DDL not supported in Calcite engine. Use BasicQueryEngine instead.");
+    }
+    // 执行 DML 或查询
+    return doQuery(sql);
+  }
+
+
+
+  private boolean isDDL(String sql) {
+    String normalizedSql = sql.trim().toUpperCase();
+    return normalizedSql.startsWith("CREATE TABLE") 
+        || normalizedSql.startsWith("DROP TABLE") 
+        || normalizedSql.startsWith("ALTER TABLE");
+  }
 
   @SneakyThrows
   public CalciteQueryEngine(String dirname) {
@@ -49,6 +70,7 @@ public class CalciteQueryEngine implements IQueryEngine {
     //1. 初始化元数据管理器（目录）
     File dbDirectory = new File(dirname);
     fm = new FileMgr(dbDirectory, BLOCK_SIZE);
+    schemaName= dirname;
     Transaction tx1 = newTx();
     mdm = new MetadataMgr(fm.isNew(), tx1);
     tx1.commit();
@@ -64,11 +86,16 @@ public class CalciteQueryEngine implements IQueryEngine {
   /**
    * 使用语法：
    * <code>
-   * select A,B from minidb.T1;
+   * select A,B from T1;
    * </code>
    */
   @SneakyThrows
   public TableDto doQuery(String sql) {
+    //解析sql语句
+    IParser parser = new MySqlParser(sql);
+    QueryData data = parser.queryCmd();
+    String tableName = data.table();
+
     //2.a 获取表布局
     Transaction tx2 = newTx();
     TablePhysicalLayout tableLayout = mdm.getLayout(tableName, tx2);
@@ -87,6 +114,8 @@ public class CalciteQueryEngine implements IQueryEngine {
     C_Schema schema = new C_Schema(Collections.singletonMap(tableName, calciteTable));
 
     // 4. 将schema添加到SQL根schema
+
+
 
     // 4.b 解包并添加代理
     CalciteConnection calciteConnection = connection.unwrap(CalciteConnection.class);
@@ -115,8 +144,18 @@ public class CalciteQueryEngine implements IQueryEngine {
   }
 
   @Override
+  @SneakyThrows
   public TableDto doUpdate(String sql) {
-    return null;
+    Transaction tx = newTx();
+    try (Statement statement = connection.createStatement()) {
+      int updatedRows = statement.executeUpdate(sql);
+      tx.commit();
+      String message = updatedRows + " " + (updatedRows == 1 ? "row" : "rows") + " updated.";
+      return new TableDto(message);
+    } catch (Exception e) {
+      tx.rollback();
+      throw new RuntimeException("Failed to execute update: " + sql, e);
+    }
   }
 
   @SneakyThrows
