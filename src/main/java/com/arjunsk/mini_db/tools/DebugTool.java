@@ -293,7 +293,7 @@ public class DebugTool {
         
         // 注意：DROP TABLE功能可能尚未完全实现
         // 删除学生表
-        executeUpdate("删除学生表", "DROP TABLE students");
+        executeUpdate("删除学生表", "debugtool测试类");
         
         // 删除课程表
         executeUpdate("删除课程表", "DROP TABLE courses");

@@ -1,5 +1,6 @@
 package com.arjunsk.mini_db.tools;
 
+import com.arjunsk.mini_db.cli.utils.ErrorHandler;
 import com.arjunsk.mini_db.server.b_query_engine.IQueryEngine;
 import com.arjunsk.mini_db.server.b_query_engine.impl.basic.BasicQueryEngine;
 import com.arjunsk.mini_db.server.b_query_engine.common.dto.TableDto;
@@ -14,6 +15,15 @@ public class ErrorHandlingTest {
         IQueryEngine db = new BasicQueryEngine("minidb");
         
         System.out.println("=== 错误处理测试 ===");
+        
+        // 首先创建一个测试表
+        System.out.println("创建测试表...");
+        try {
+            db.doUpdate("CREATE TABLE students (id int, name varchar(20), age int)");
+            System.out.println("✅ 测试表创建成功");
+        } catch (Exception e) {
+            System.out.println("⚠️ 测试表可能已存在: " + e.getMessage());
+        }
         
         // 测试用例
         String[] testCases = {
@@ -31,6 +41,9 @@ public class ErrorHandlingTest {
             // 字段名错误
             "SELECT nonexistent_field FROM students",
             "SELECT * FROM students WHERE nonexistent_field = 1",
+            
+            // 重复建表
+            "CREATE TABLE students (id int, name varchar(20))",
             
             // 空输入
             "",
@@ -61,7 +74,9 @@ public class ErrorHandlingTest {
                 
             } catch (Exception e) {
                 System.out.println("   捕获异常: " + e.getClass().getSimpleName());
-                System.out.println("   错误信息: " + e.getMessage());
+                System.out.println("   原始错误信息: " + e.getMessage());
+                System.out.println("   用户友好错误信息:");
+                System.out.println("   " + ErrorHandler.handleException(e).replace("\n", "\n   "));
             }
         }
         

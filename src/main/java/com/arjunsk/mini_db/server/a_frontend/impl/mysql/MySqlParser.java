@@ -34,9 +34,23 @@ public class MySqlParser implements IParser {
             sqlStatementVisitor.visit(parser.execute());
             
         } catch (ParseCancellationException e) {
-            throw new BadSyntaxException("SQL语法错误: " + e.getMessage());
+            // 从错误消息中提取行号和列号信息
+            String errorMsg = e.getMessage();
+            int line = -1, column = -1;
+            
+            if (errorMsg != null) {
+                // 尝试解析 "第X行第Y列" 格式
+                java.util.regex.Pattern pattern = java.util.regex.Pattern.compile("第(\\d+)行第(\\d+)列");
+                java.util.regex.Matcher matcher = pattern.matcher(errorMsg);
+                if (matcher.find()) {
+                    line = Integer.parseInt(matcher.group(1));
+                    column = Integer.parseInt(matcher.group(2));
+                }
+            }
+            
+            throw new BadSyntaxException("SQL语法错误: " + errorMsg, sql, line, column);
         } catch (Exception e) {
-            throw new BadSyntaxException("解析SQL时发生错误: " + e.getMessage());
+            throw new BadSyntaxException("解析SQL时发生错误: " + e.getMessage(), sql, -1, -1);
         }
     }
 

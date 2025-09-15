@@ -26,8 +26,10 @@ public class HeapRWRecordScan implements RWRecordScan {
     this.tx = tx;
     this.recordValueLayout = recordValueLayout;
     filename = tblname + ".tbl";
+    
+    // 检查表文件是否存在，如果不存在则抛出异常
     if (tx.blockCount(filename) == 0) {
-      createAndMoveToNewBlock();
+      throw new RuntimeException("表 '" + tblname + "' 不存在。请先使用 CREATE TABLE 创建表。");
     } else {
       moveToBlock(0);
     }

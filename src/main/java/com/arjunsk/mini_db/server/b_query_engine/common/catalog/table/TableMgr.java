@@ -1,5 +1,7 @@
 package com.arjunsk.mini_db.server.b_query_engine.common.catalog.table;
 
+import com.arjunsk.mini_db.server.a_frontend.common.exception.TableAlreadyExistsException;
+import com.arjunsk.mini_db.server.a_frontend.common.exception.TableNotFoundException;
 import com.arjunsk.mini_db.server.d_storage_engine.common.transaction.Transaction;
 import com.arjunsk.mini_db.server.d_storage_engine.impl.data.heap.HeapRWRecordScan;
 
@@ -53,11 +55,25 @@ public class TableMgr {
   public void createTable(String tblname, TableDefinition sch, Transaction tx) {
     // 检查表是否已存在
     if (tableExists(tblname, tx)) {
-      throw new RuntimeException("表 '" + tblname + "' 已存在");
+      throw new TableAlreadyExistsException(tblname);
     }
     
     TablePhysicalLayout recordValueLayout = new TablePhysicalLayout(sch);
 
+    // 1. 先创建实际的数据文件
+    String filename = tblname + ".tbl";
+    if (tx.blockCount(filename) == 0) {
+      // 创建第一个数据块
+      com.arjunsk.mini_db.server.d_storage_engine.common.file.BlockId blk = tx.append(filename);
+      // 格式化第一个块
+      com.arjunsk.mini_db.server.d_storage_engine.impl.data.heap.page.HeapRecordPageImpl page = 
+          new com.arjunsk.mini_db.server.d_storage_engine.impl.data.heap.page.HeapRecordPageImpl(tx, blk, recordValueLayout);
+      page.format();
+      tx.unpin(blk);
+      System.out.println("已创建表数据文件: " + filename);
+    }
+
+    // 2. 写入元数据到系统表
     HeapRWRecordScan tcat = new HeapRWRecordScan(tx, "minidb_tables", tcatRecordValueLayout);
     tcat.seekToInsertStart();
     tcat.setString("tblname", tblname);
@@ -74,6 +90,8 @@ public class TableMgr {
       fcat.setInt("offset", recordValueLayout.offset(fldname));
     }
     fcat.close();
+    
+    System.out.println("表 '" + tblname + "' 创建成功，包含字段: " + sch.fields());
   }
 
   /**
@@ -104,7 +122,7 @@ public class TableMgr {
   public void dropTable(String tblname, Transaction tx) {
     // 检查表是否存在
     if (!tableExists(tblname, tx)) {
-      throw new RuntimeException("表 '" + tblname + "' 不存在");
+      throw new TableNotFoundException(tblname);
     }
 
     // 从minidb_tables表中删除表记录

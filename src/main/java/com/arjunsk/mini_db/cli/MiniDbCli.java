@@ -3,6 +3,7 @@
 package com.arjunsk.mini_db.cli;
 
 import com.arjunsk.mini_db.cli.utils.TablePrinter;
+import com.arjunsk.mini_db.cli.utils.ErrorHandler;
 import com.arjunsk.mini_db.server.b_query_engine.IQueryEngine;
 import com.arjunsk.mini_db.server.b_query_engine.common.dto.TableDto;
 import com.arjunsk.mini_db.server.b_query_engine.impl.basic.BasicQueryEngine;
@@ -64,44 +65,32 @@ public class MiniDbCli {
             System.out.println(result.message);
         }
       } catch (Exception e) {
-        // 处理各种异常
-        String errorMessage = getErrorMessage(e);
-        System.out.println("❌ 错误: " + errorMessage);
-        System.out.println("💡 提示: 请检查SQL语法是否正确，表名是否存在");
-        e.printStackTrace(); // 添加堆栈跟踪
+        // 使用新的错误处理系统
+        String errorMessage = ErrorHandler.handleException(e);
+        System.out.println(errorMessage);
+        
+        // 检查是否为致命错误
+        if (ErrorHandler.isFatalError(e)) {
+          System.out.println("❌ 发生致命错误，程序将退出");
+          break;
+        }
+        
+        // 在调试模式下记录详细错误信息
+        if (isDebugMode()) {
+          ErrorHandler.logError(e, sql);
+        }
       }
     }
     scanner.close();
   }
 
   /**
-   * 根据异常类型返回用户友好的错误消息
+   * 检查是否为调试模式
+   * 可以通过环境变量或系统属性控制
    */
-  private static String getErrorMessage(Exception e) {
-    String message = e.getMessage();
-    
-    if (message == null || message.isEmpty()) {
-      return "未知错误: " + e.getClass().getSimpleName();
-    }
-    
-    // 处理常见的错误类型
-    if (message.contains("BadSyntaxException") || message.contains("syntax")) {
-      return "SQL语法错误: " + message;
-    }
-    
-    if (message.contains("table") && message.contains("not found")) {
-      return "表不存在: " + message;
-    }
-    
-    if (message.contains("field") && message.contains("not found")) {
-      return "字段不存在: " + message;
-    }
-    
-    if (message.contains("index")) {
-      return "索引错误: " + message;
-    }
-    
-    // 默认返回原始消息
-    return message;
+  private static boolean isDebugMode() {
+    String debugMode = System.getProperty("minidb.debug");
+    return "true".equalsIgnoreCase(debugMode) || 
+           "true".equalsIgnoreCase(System.getenv("MINIDB_DEBUG"));
   }
 }
