@@ -42,6 +42,7 @@ public class IndexMgr {
       sch.addStringField("indexname", TableMgr.MAX_NAME);
       sch.addStringField("tablename", TableMgr.MAX_NAME);
       sch.addStringField("fieldname", TableMgr.MAX_NAME);
+      sch.addPrimaryKey("indexname"); // 设置主键约束
 
       // 使用 TableMgr 的 createTable 方法，确保元数据被正确写入
       tblmgr.createTable("idxcat", sch, tx);

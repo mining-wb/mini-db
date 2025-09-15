@@ -29,6 +29,7 @@ public class TableMgr {
     TableDefinition tcatTableDefinition = new TableDefinition();
     tcatTableDefinition.addStringField("tblname", MAX_NAME);
     tcatTableDefinition.addIntField("slotsize");
+    tcatTableDefinition.addPrimaryKey("tblname"); // 设置主键约束
     tcatRecordValueLayout = new TablePhysicalLayout(tcatTableDefinition);
 
     TableDefinition fcatTableDefinition = new TableDefinition();
@@ -37,6 +38,8 @@ public class TableMgr {
     fcatTableDefinition.addIntField("type");
     fcatTableDefinition.addIntField("length");
     fcatTableDefinition.addIntField("offset");
+    // 为列表设置联合主键
+    fcatTableDefinition.addPrimaryKeys(java.util.Arrays.asList("tblname", "fldname"));
     fcatRecordValueLayout = new TablePhysicalLayout(fcatTableDefinition);
 
     // 统一处理：检查并创建缺失的系统表

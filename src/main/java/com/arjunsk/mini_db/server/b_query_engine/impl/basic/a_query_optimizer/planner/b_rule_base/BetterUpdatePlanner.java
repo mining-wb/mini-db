@@ -5,6 +5,8 @@ import com.arjunsk.mini_db.server.a_frontend.common.domain.clause.D_Constant;
 import com.arjunsk.mini_db.server.a_frontend.common.domain.commands.*;
 import com.arjunsk.mini_db.server.b_query_engine.common.catalog.MetadataMgr;
 import com.arjunsk.mini_db.server.b_query_engine.common.catalog.index.IndexInfo;
+import com.arjunsk.mini_db.server.b_query_engine.common.catalog.table.TablePhysicalLayout;
+import com.arjunsk.mini_db.server.b_query_engine.common.constraint.PrimaryKeyConstraintChecker;
 import com.arjunsk.mini_db.server.d_storage_engine.RWIndexScan;
 import com.arjunsk.mini_db.server.d_storage_engine.RWRecordScan;
 import com.arjunsk.mini_db.server.d_storage_engine.common.transaction.Transaction;
@@ -14,6 +16,7 @@ import com.arjunsk.mini_db.server.b_query_engine.impl.basic.a_query_optimizer.pl
 import com.arjunsk.mini_db.server.b_query_engine.impl.basic.a_query_optimizer.plan.impl.A_TablePlan;
 import com.arjunsk.mini_db.server.b_query_engine.impl.basic.a_query_optimizer.planner.UpdatePlanner;
 
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -44,21 +47,40 @@ public class BetterUpdatePlanner implements UpdatePlanner {
         String tblname = data.tableName();
         Plan p = new A_TablePlan(tx, tblname, mdm);
 
-        // first, insert the record
-        RWRecordScan scan = (RWRecordScan) p.open();
-        scan.seekToInsertStart();
-
         // Handle INSERT without field names - use all table fields
         List<String> fields = data.fields();
         if (fields.isEmpty() && !data.vals().isEmpty()) {
             fields = p.schema().fields();
         }
 
+        // 构建新值映射用于主键约束检查
+        Map<String, Object> newValues = new HashMap<>();
+        Iterator<D_Constant> valIter = data.vals().iterator();
+        for (String fldname : fields) {
+            D_Constant val = valIter.next();
+            if (val != null) {
+                // 根据字段类型转换值
+                if (p.schema().type(fldname) == java.sql.Types.INTEGER) {
+                    newValues.put(fldname, val.asInt());
+                } else {
+                    newValues.put(fldname, val.asString());
+                }
+            }
+        }
+
+        // 检查主键约束
+        TablePhysicalLayout layout = mdm.getLayout(tblname, tx);
+        PrimaryKeyConstraintChecker.checkPrimaryKeyConstraint(tblname, p.schema(), layout, newValues, tx);
+
+        // first, insert the record
+        RWRecordScan scan = (RWRecordScan) p.open();
+        scan.seekToInsertStart();
+
         // Get index information before inserting data
         Map<String, IndexInfo> indexes = mdm.getIndexInfo(tblname, tx);
         
         // Insert all field values first
-        Iterator<D_Constant> valIter = data.vals().iterator();
+        valIter = data.vals().iterator();
         for (String fldname : fields) {
             D_Constant val = valIter.next();
             scan.setVal(fldname, val);

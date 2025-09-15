@@ -15,6 +15,7 @@ import com.arjunsk.mini_db.server.d_storage_engine.StorageEngine;
 import com.arjunsk.mini_db.server.d_storage_engine.impl.SimpleStorageEngine;
 import com.arjunsk.mini_db.server.d_storage_engine.impl.StoragePlanExecutor;
 import com.arjunsk.mini_db.server.b_query_engine.IQueryEngine;
+import com.arjunsk.mini_db.server.b_query_engine.common.catalog.table.UserTableInitializer;
 
 import java.io.File;
 /**
@@ -41,6 +42,11 @@ public class BasicQueryEngine implements IQueryEngine {
         Transaction tx = newTx();
 
         mdm = new MetadataMgr(fm.isNew(), tx);
+        
+        // 初始化用户表
+        UserTableInitializer.initializeUserTable(mdm.getTableMgr(), tx);
+        UserTableInitializer.insertDefaultUsers(mdm.getTableMgr(), tx);
+        
         QueryPlanner qp = new BetterQueryPlanner(mdm);
         UpdatePlanner up = new BetterUpdatePlanner(mdm);
         planner = new BasicPlanner(qp, up);
@@ -105,7 +111,7 @@ public class BasicQueryEngine implements IQueryEngine {
         System.out.println("正在关闭");
     }
 
-    private Transaction newTx() {
+    public Transaction newTx() {
         return new Transaction(fm, bm);
     }
 

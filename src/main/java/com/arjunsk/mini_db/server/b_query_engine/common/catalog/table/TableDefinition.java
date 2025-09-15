@@ -19,6 +19,8 @@ import static java.sql.Types.VARCHAR;
 public class TableDefinition {
     private final List<String> fields = new ArrayList<>();
     private final Map<String, FieldInfo> info = new HashMap<>();
+    private final List<String> primaryKeys = new ArrayList<>();
+    private final Map<String, List<String>> uniqueKeys = new HashMap<>();
 
     /**
      * 向模式添加具有指定名称、类型和长度的字段。
@@ -53,6 +55,80 @@ public class TableDefinition {
      */
     public void addStringField(String fldname, int length) {
         addField(fldname, VARCHAR, length);
+    }
+
+    /**
+     * 添加主键字段
+     * @param fldname 主键字段名
+     */
+    public void addPrimaryKey(String fldname) {
+        if (!fields.contains(fldname)) {
+            throw new IllegalArgumentException("字段 '" + fldname + "' 不存在，无法设置为主键");
+        }
+        if (!primaryKeys.contains(fldname)) {
+            primaryKeys.add(fldname);
+        }
+    }
+
+    /**
+     * 添加联合主键
+     * @param fldnames 主键字段名列表
+     */
+    public void addPrimaryKeys(List<String> fldnames) {
+        for (String fldname : fldnames) {
+            if (!fields.contains(fldname)) {
+                throw new IllegalArgumentException("字段 '" + fldname + "' 不存在，无法设置为主键");
+            }
+        }
+        primaryKeys.clear();
+        primaryKeys.addAll(fldnames);
+    }
+
+    /**
+     * 添加唯一键约束
+     * @param keyName 唯一键名称
+     * @param fldnames 唯一键字段名列表
+     */
+    public void addUniqueKey(String keyName, List<String> fldnames) {
+        for (String fldname : fldnames) {
+            if (!fields.contains(fldname)) {
+                throw new IllegalArgumentException("字段 '" + fldname + "' 不存在，无法设置为唯一键");
+            }
+        }
+        uniqueKeys.put(keyName, new ArrayList<>(fldnames));
+    }
+
+    /**
+     * 获取主键字段列表
+     * @return 主键字段列表
+     */
+    public List<String> getPrimaryKeys() {
+        return new ArrayList<>(primaryKeys);
+    }
+
+    /**
+     * 获取唯一键约束
+     * @return 唯一键约束映射
+     */
+    public Map<String, List<String>> getUniqueKeys() {
+        return new HashMap<>(uniqueKeys);
+    }
+
+    /**
+     * 检查字段是否为主键
+     * @param fldname 字段名
+     * @return 是否为主键
+     */
+    public boolean isPrimaryKey(String fldname) {
+        return primaryKeys.contains(fldname);
+    }
+
+    /**
+     * 检查是否有主键约束
+     * @return 是否有主键
+     */
+    public boolean hasPrimaryKey() {
+        return !primaryKeys.isEmpty();
     }
 
     /**

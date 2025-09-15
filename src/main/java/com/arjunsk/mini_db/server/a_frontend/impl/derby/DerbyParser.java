@@ -180,6 +180,17 @@ public class DerbyParser implements IParser {
             TableDefinition tableDefinition2 = fieldDefs();
             tableDefinition.addAll(tableDefinition2);
         }
+        
+        // 检查是否有主键约束
+        if (lex.matchKeyword("primary")) {
+            lex.eatKeyword("primary");
+            lex.eatKeyword("key");
+            lex.eatDelim('(');
+            String pkField = lex.eatId();
+            lex.eatDelim(')');
+            tableDefinition.addPrimaryKey(pkField);
+        }
+        
         return tableDefinition;
     }
 

@@ -37,9 +37,19 @@ public class Transaction {
     }
 
     public void commit() {
+        if (bm != null) {
+            // 刷新所有脏页到磁盘
+            bm.flushAll();
+        }
+        System.out.println("事务 " + txnum + " 已提交");
     }
 
     public void rollback() {
+        if (bm != null) {
+            // 回滚时不需要刷新脏页，直接丢弃
+            // 这里可以添加更复杂的回滚逻辑
+        }
+        System.out.println("事务 " + txnum + " 已回滚");
     }
 
     public void recover() {
