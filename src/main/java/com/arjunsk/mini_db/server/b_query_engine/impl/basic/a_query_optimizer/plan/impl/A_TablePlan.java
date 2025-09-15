@@ -11,6 +11,7 @@ import com.arjunsk.mini_db.server.d_storage_engine.impl.data.heap.HeapRWRecordSc
 
 /**
  * 对应于表的计划类。
+ * 适用于全表扫描情景
  */
 public class A_TablePlan implements Plan {
 

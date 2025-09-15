@@ -7,6 +7,8 @@ import com.arjunsk.mini_db.server.b_query_engine.common.dto.TableDto;
  */
 public interface IQueryEngine {
 
+    Object execute(String sql);
+
     public TableDto doQuery(String sql);
 
     public TableDto doUpdate(String sql);

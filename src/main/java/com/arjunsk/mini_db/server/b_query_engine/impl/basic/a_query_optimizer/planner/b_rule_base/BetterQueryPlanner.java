@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 不考虑索引的查询计划器。
+ * 考虑索引的查询计划器。
  */
 public class BetterQueryPlanner implements QueryPlanner {
     private MetadataMgr mdm;
@@ -41,6 +41,7 @@ public class BetterQueryPlanner implements QueryPlanner {
 
         boolean indexFound = false;
         Map<String, IndexInfo> indexes = mdm.getIndexInfo(data.table(), tx);
+        //看看是否可以使用索引
         for (String columnName : indexes.keySet()) {
             D_Constant columnValue = data.pred().equatesWithConstant(columnName);
             if (columnValue != null) {

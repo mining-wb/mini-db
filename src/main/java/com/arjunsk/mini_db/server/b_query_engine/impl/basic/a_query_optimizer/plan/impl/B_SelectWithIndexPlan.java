@@ -11,6 +11,7 @@ import com.arjunsk.mini_db.server.d_storage_engine.impl.data.heap.HeapRWRecordSc
 
 /**
  * 对应于<i>indexselect</i>关系代数操作符的计划类。
+ * 使用于带有谓词条件的查询，且该谓词是索引字段。
  */
 public class B_SelectWithIndexPlan implements Plan {
     private Plan p;

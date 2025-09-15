@@ -18,18 +18,18 @@ public class DebugTool_b {
         System.out.println();
 
         //创建表格
-//        TableDto createTableDto = db.doUpdate("create table stu1(" +
+//        TableDto createTableDto = db.doUpdate("create table stu5(" +
 //                "name varchar(10) primary key," +
 //                "age int" +
 //                ")");
 //        System.out.println(createTableDto.message);
 //        System.out.println();
+//
+//        TableDto insertResult = db.doUpdate("insert into stu5 values ('shulin', 266)");
+//        System.out.println("测试："+insertResult.message);
+//        System.out.println();
 
-        TableDto insertResult = db.doUpdate("insert into stu1 values ('shulin', 266)");
-        System.out.println("测试："+insertResult.message);
-        System.out.println();
-
-        TableDto selectResult = db.doQuery("select * from stu1");
+        TableDto selectResult = db.doQuery("select * from stu5");
         System.out.println(selectResult.columnNames);
         for (int i = 0; i < selectResult.rowValues.size(); i++) {
             System.out.println(i+1+": "+selectResult.rowValues.get(i));
@@ -60,10 +60,10 @@ public class DebugTool_b {
 //        System.out.println();
 
         // 测试特定字段+特定条件查询
-        TableDto specificQuery = db.doQuery("SELECT name, age FROM stu1 WHERE name='shulin'");
-        for (int i = 0; i < specificQuery.rowValues.size(); i++) {
-            System.out.println("第" + (i+1) + "行: " + specificQuery.rowValues.get(i));
-        }
+//        TableDto specificQuery = db.doQuery("SELECT name, age FROM stu1 WHERE name='shulin'");
+//        for (int i = 0; i < specificQuery.rowValues.size(); i++) {
+//            System.out.println("第" + (i+1) + "行: " + specificQuery.rowValues.get(i));
+//        }
         db.close();
     }
 }

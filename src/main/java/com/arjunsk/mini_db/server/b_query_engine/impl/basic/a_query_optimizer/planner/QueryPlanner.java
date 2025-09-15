@@ -7,6 +7,7 @@ import com.arjunsk.mini_db.server.b_query_engine.impl.basic.a_query_optimizer.pl
 
 /**
  * 查询计划器
+ * 将解析后的 SQL 语句转换为逻辑执行计划。
  */
 public interface QueryPlanner {
 

@@ -8,6 +8,7 @@ import com.arjunsk.mini_db.server.b_query_engine.impl.basic.a_query_optimizer.pl
 
 /**
  * 对应于<i>select</i>关系代数操作符的计划类。
+ * 适用于带有谓词条件的查询。
  */
 public class B_SelectPlan implements Plan {
     private Plan p;

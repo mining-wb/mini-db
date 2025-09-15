@@ -1,3 +1,5 @@
+package com.arjunsk.mini_db.tools;
+
 // 测试各种算术表达式
 public class ArithmeticTest {
     public static void main(String[] args) {

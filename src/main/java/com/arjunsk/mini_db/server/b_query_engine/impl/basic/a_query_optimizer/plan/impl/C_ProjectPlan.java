@@ -9,6 +9,11 @@ import java.util.List;
 
 /**
  * 投影 - 列的子集。
+ * 选择查询结果中的特定列。
+ * 例:
+ * <code>
+ *     SELECT column1, column2 FROM table_name
+ * </code>
  */
 public class C_ProjectPlan implements Plan {
     private Plan p;

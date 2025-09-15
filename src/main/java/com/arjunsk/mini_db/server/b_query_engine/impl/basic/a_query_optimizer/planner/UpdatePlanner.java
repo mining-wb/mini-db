@@ -6,6 +6,8 @@ import com.arjunsk.mini_db.server.d_storage_engine.common.transaction.Transactio
 
 /**
  * 更新计划器
+ * 处理数据修改操作（insert、delete、update）
+ * 将解析后的 SQL 语句转换为逻辑执行计划。
  */
 public interface UpdatePlanner {
 

@@ -41,12 +41,6 @@ public class A_Select_RWRecordScan extends BaseRecordScan implements RWRecordSca
 
   //--------------- 读写数据记录扫描方法
 
-  /**
-   * 用法
-   * {@link
-   * BetterUpdatePlanner#executeModify(ModifyData,
-   * Transaction)}
-   */
 
   @Override
   /**
