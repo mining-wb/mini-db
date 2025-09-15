@@ -1,7 +1,9 @@
 package com.arjunsk.mini_db.server.b_query_engine.impl.calcite;
 
+import com.arjunsk.mini_db.cli.utils.TablePrinter;
 import com.arjunsk.mini_db.server.b_query_engine.IQueryEngine;
 import com.arjunsk.mini_db.server.b_query_engine.common.dto.TableDto;
+import com.arjunsk.mini_db.server.b_query_engine.impl.basic.BasicQueryEngine;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -10,7 +12,7 @@ import static org.junit.Assert.assertNotNull;
 public class CalciteQueryEngineTest {
 
   private IQueryEngine queryEngine;
-  private  static final String DIR_PATH = "minidb_test_b";
+    private  static final String DIR_PATH = "minidb_test_b";
 
   @Before
   public void setUp() {
@@ -19,14 +21,12 @@ public class CalciteQueryEngineTest {
 
   @Test
   public void testSelectQuery() {
-    Object result = queryEngine.execute("SELECT * FROM T1");
+    String  sql = "select * from minidb_test_b.stu5";
+    Object result = queryEngine.execute(sql);
     assertNotNull("Select result should not be null", result);
     // 进一步验证结果格式
     TableDto selectResult = (TableDto) result;
-    System.out.println(selectResult.columnNames);
-        for (int i = 0; i < selectResult.rowValues.size(); i++) {
-            System.out.println(i+1+": "+selectResult.rowValues.get(i));
-        }
+    new TablePrinter().print(selectResult);
   }
 
   @Test
