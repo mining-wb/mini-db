@@ -39,8 +39,7 @@ public class BetterUpdatePlanner implements UpdatePlanner {
 
 
     public int executeCreateIndex(CreateIndexData data, Transaction tx) {
-        mdm.createIndex(data.indexName(), data.tableName(), data.fieldName(), tx);
-        return 0;
+        return  mdm.createIndex(data.indexName(), data.tableName(), data.fieldName(), tx);
     }
 
     public int executeInsert(InsertData data, Transaction tx) {
