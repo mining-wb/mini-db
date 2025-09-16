@@ -30,7 +30,8 @@ public class StoragePlanExecutor {
         this.tx = tx;
         this.executionStats = new StorageStatistics();
     }
-    
+
+
     /**
      * 执行查询计划
      * 使用现有Plan.open()/scan管线执行，同时统计耗时与记录数
@@ -105,9 +106,8 @@ public class StoragePlanExecutor {
      * @param updateCount 更新的行数
      * @return 更新的行数
      */
-    public synchronized int executeUpdatePlan(int updateCount) {
-        long startTime = System.currentTimeMillis();
-        
+    public synchronized int executeUpdatePlan(int updateCount,long startTime) {
+
         try {
             // 更新统计信息
             long endTime = System.currentTimeMillis();
