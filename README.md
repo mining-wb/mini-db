@@ -256,7 +256,7 @@ mini-db/
 ![RESULT](images/SELECT_ALTER.png)
 ![ALTER TABLE DROP COLUMN](images/DROP_COLUMN.png)
 ![RESULT](images/SELECT_DROP_COLUMN.png)
-![DROP TABLE]
+![DROP TABLE](images/drop_table.png)
 
 #### 4.3 DML查询语句测试
 **测试内容**：SELECT语句、WHERE条件、复杂查询
@@ -283,25 +283,32 @@ mini-db/
 ![缓存统计测试](screenshots/05_cache_statistics.png)
 
 #### 4.6 索引性能测试
-**测试内容**：索引创建、索引查询优化、性能对比
+**测试内容**：索引创建、索引查询优化
 **测试截图位置**：
-![索引性能测试](screenshots/06_index_performance.png)
+![create_index](images/create_index.png)
+![insert_100](images/i_100.png)
+![select_100](images/s_100.png)
 
 #### 4.7 数据持久化测试
 **测试内容**：数据重启保持、元数据完整性、恢复机制
-**测试截图位置**：
-![持久化测试](screenshots/07_persistence_test.png)
+能够成功实现持久化数据，重启系统仍然存在
 
 #### 4.8 错误处理测试
 **测试内容**：语法错误定位、语义错误提示、异常处理
 **测试截图位置**：
-![错误处理测试](screenshots/08_error_handling.png)
+```
+###重复创建表
+![重复创建表](images/chongfuchuangjianbiao.png)
 
-#### 4.9 ALTER TABLE数据迁移测试
-**测试内容**：ADD COLUMN数据迁移、DROP COLUMN数据完整性
-**重点展示**：零数据丢失的表结构变更机制
-**测试截图位置**：
-![数据迁移测试](screenshots/09_data_migration.png)
+###操作不存在的表
+![操作不存在的表](images/caozuobucunzaibiao.png)
+
+###选择不存在表
+![选择不存在表](images/xuanzebucunzaizidaun.png)
+
+###删除不存在表
+![删除不存在表](images/shanchubucunzaibiao.png)
+```
 
 ### 📊 性能基准测试结果
 
