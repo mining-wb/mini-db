@@ -34,10 +34,22 @@ public class BasicQueryEngine implements IQueryEngine {
     public BasicQueryEngine(String dirname) {
         File dbDirectory = new File(dirname);
         fm = new FileMgr(dbDirectory, BLOCK_SIZE);
-        bm = new BufferMgr(fm, BUFFER_SIZE);
         
         // 创建统一存储引擎
         storageEngine = new SimpleStorageEngine(dbDirectory, BLOCK_SIZE, BUFFER_SIZE);
+        
+        // 从存储引擎获取BufferMgr实例，确保使用同一个缓存管理器
+        if (storageEngine instanceof SimpleStorageEngine) {
+            SimpleStorageEngine simpleEngine = (SimpleStorageEngine) storageEngine;
+            if (simpleEngine.getBufferManager() instanceof BufferMgr) {
+                bm = (BufferMgr) simpleEngine.getBufferManager();
+            } else {
+                // 如果不是BufferMgr类型，创建一个新的BufferMgr但使用相同的FileMgr
+                bm = new BufferMgr(fm, BUFFER_SIZE);
+            }
+        } else {
+            bm = new BufferMgr(fm, BUFFER_SIZE);
+        }
         
         Transaction tx = newTx();
 
