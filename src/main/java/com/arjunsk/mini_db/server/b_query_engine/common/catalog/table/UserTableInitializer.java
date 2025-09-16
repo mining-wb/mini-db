@@ -19,7 +19,6 @@ public class UserTableInitializer {
         
         // 检查用户表是否已存在
         if (tableMgr.tableExists(userTableName, tx)) {
-            System.out.println("用户表已存在，跳过初始化");
             return;
         }
         
@@ -33,8 +32,6 @@ public class UserTableInitializer {
         
         // 创建用户表
         tableMgr.createTable(userTableName, userSchema, tx);
-        
-        System.out.println("用户表初始化完成");
     }
     
     /**
@@ -46,7 +43,6 @@ public class UserTableInitializer {
         String userTableName = "users";
         
         if (!tableMgr.tableExists(userTableName, tx)) {
-            System.out.println("用户表不存在，无法插入默认数据");
             return;
         }
         
@@ -69,7 +65,6 @@ public class UserTableInitializer {
             scan.setString("password", "test123");
             
             scan.close();
-            System.out.println("默认用户数据插入完成");
             
         } catch (Exception e) {
             System.err.println("插入默认用户数据失败: " + e.getMessage());

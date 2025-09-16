@@ -41,7 +41,6 @@ public class Transaction {
             // 刷新所有脏页到磁盘
             bm.flushAll();
         }
-        System.out.println("事务 " + txnum + " 已提交");
     }
 
     public void rollback() {
