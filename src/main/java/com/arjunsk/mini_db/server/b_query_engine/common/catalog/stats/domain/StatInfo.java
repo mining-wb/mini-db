@@ -1,20 +1,18 @@
 package com.arjunsk.mini_db.server.b_query_engine.common.catalog.stats.domain;
 
 /**
- * StatInfo对象保存关于表的三个统计信息：
- * 块数、记录数以及每个字段的不同值数量。
+ * 表统计信息类 - 存储表的统计数据用于查询优化
  */
 public class StatInfo {
+    /** 表占用的块数 */
     private int numBlocks;
+    /** 表中的记录数 */
     private int numRecs;
 
     /**
-     * 创建StatInfo对象。
-     * 注意不同值的数量不会传入构造函数。
-     * 对象会伪造这个值。
-     *
-     * @param numblocks 表中的块数
-     * @param numrecs   表中的记录数
+     * 构造统计信息对象
+     * @param numblocks 表占用的块数
+     * @param numrecs 表中的记录数
      */
     public StatInfo(int numblocks, int numrecs) {
         this.numBlocks = numblocks;
@@ -22,31 +20,27 @@ public class StatInfo {
     }
 
     /**
-     * 返回表中估计的块数。
-     *
-     * @return 表中估计的块数
+     * 获取表访问需要的块数
+     * @return 块数
      */
     public int blocksAccessed() {
         return numBlocks;
     }
 
     /**
-     * 返回表中估计的记录数。
-     *
-     * @return 表中估计的记录数
+     * 获取表中的记录数
+     * @return 记录数
      */
     public int recordsOutput() {
         return numRecs;
     }
 
     /**
-     * 返回指定字段的不同值估计数量。
-     * 这个估计是完全猜测的，因为做合理的事情超出了这个系统的范围。
-     *
+     * 估算字段的不同值数量（简化算法）
      * @param fldname 字段名
-     * @return 对字段不同值数量的猜测
+     * @return 估计的不同值数量
      */
     public int distinctValues(String fldname) {
-        return 1 + (numRecs / 3);
+        return 1 + (numRecs / 3);  // 简单的启发式估算
     }
 }

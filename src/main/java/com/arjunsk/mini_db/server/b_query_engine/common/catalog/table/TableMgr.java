@@ -11,62 +11,132 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 表管理器。提供创建表、在目录中保存元数据，
- * 以及获取先前创建的表的元数据的方法。
+ * 表管理器 - 数据库表生命周期管理的核心组件
+ * 
+ * 这个类是数据库系统中表管理的核心，负责表的完整生命周期管理，包括创建、删除、
+ * 结构修改等操作。它维护着数据库的表目录信息，确保元数据的一致性和完整性。
+ * 
+ * 主要职责：
+ * - 表的创建和删除操作
+ * - 表结构的动态修改（ADD/DROP COLUMN）
+ * - 系统表的维护和管理
+ * - 表元数据的存储和检索
+ * - 数据迁移和布局重计算
+ * 
+ * 系统表管理：
+ * - minidb_tables: 存储表的基本信息（表名、槽大小等）
+ * - minidb_columns: 存储表的字段详细信息（字段名、类型、长度、偏移量等）
+ * 
+ * 设计特点：
+ * - 事务性操作：所有表操作都在事务控制下进行
+ * - 完整性保证：确保元数据和实际数据的一致性
+ * - 容错性：提供完善的错误处理和回滚机制
+ * - 扩展性：支持表结构的动态修改
  */
 public class TableMgr {
 
-  // 表名或字段名可以拥有的最大字符数。
+  /** 表名或字段名的最大字符长度限制，用于控制标识符长度 */
   public static final int MAX_NAME = 16;
-  private TablePhysicalLayout tcatRecordValueLayout, fcatRecordValueLayout;
+  
+  /** 表目录(minidb_tables)的物理布局，用于存储表的基本信息 */
+  private TablePhysicalLayout tcatRecordValueLayout;
+  
+  /** 字段目录(minidb_columns)的物理布局，用于存储表字段的详细信息 */
+  private TablePhysicalLayout fcatRecordValueLayout;
 
   /**
-   * 为数据库系统创建新的目录管理器。如果数据库是新的，
-   * 则创建两个目录表。
-   *
-   * @param isNew 如果数据库是新的则值为true
-   * @param tx    启动事务
+   * 构造表管理器并初始化系统表
+   * 
+   * 这是表管理器的核心构造函数，负责初始化数据库的表目录系统。它会：
+   * 1. 定义系统表的结构（minidb_tables 和 minidb_columns）
+   * 2. 创建系统表的物理布局
+   * 3. 确保系统表在磁盘上存在
+   * 
+   * 系统表结构设计：
+   * 
+   * minidb_tables（表目录）：
+   * - tblname (VARCHAR(16)): 表名，主键
+   * - slotsize (INTEGER): 记录槽大小，用于存储空间管理
+   * 
+   * minidb_columns（字段目录）：
+   * - tblname (VARCHAR(16)): 表名
+   * - fldname (VARCHAR(16)): 字段名
+   * - type (INTEGER): 字段数据类型（来自java.sql.Types）
+   * - length (INTEGER): 字段长度（仅对VARCHAR有意义）
+   * - offset (INTEGER): 字段在记录中的物理偏移量
+   * - 联合主键：(tblname, fldname)
+   * 
+   * 初始化策略：
+   * - 使用ensureSystemTableExists()确保系统表存在
+   * - 支持数据库的增量初始化（不会覆盖现有数据）
+   * - 提供完整的错误处理和日志记录
+   * 
+   * @param isNew 是否为新建数据库（当前参数保留兼容性，实际使用表文件存在性判断）
+   * @param tx 系统初始化事务，用于创建和访问系统表
    */
   public TableMgr(boolean isNew, Transaction tx) {
+    // 定义表目录(minidb_tables)的结构
     TableDefinition tcatTableDefinition = new TableDefinition();
-    tcatTableDefinition.addStringField("tblname", MAX_NAME);
-    tcatTableDefinition.addIntField("slotsize");
-    tcatTableDefinition.addPrimaryKey("tblname"); // 设置主键约束
+    tcatTableDefinition.addStringField("tblname", MAX_NAME);  // 表名字段
+    tcatTableDefinition.addIntField("slotsize");              // 记录槽大小字段
+    tcatTableDefinition.addPrimaryKey("tblname");             // 表名作为主键，确保唯一性
     tcatRecordValueLayout = new TablePhysicalLayout(tcatTableDefinition);
 
+    // 定义字段目录(minidb_columns)的结构
     TableDefinition fcatTableDefinition = new TableDefinition();
-    fcatTableDefinition.addStringField("tblname", MAX_NAME);
-    fcatTableDefinition.addStringField("fldname", MAX_NAME);
-    fcatTableDefinition.addIntField("type");
-    fcatTableDefinition.addIntField("length");
-    fcatTableDefinition.addIntField("offset");
-    // 为列表设置联合主键
+    fcatTableDefinition.addStringField("tblname", MAX_NAME);  // 所属表名
+    fcatTableDefinition.addStringField("fldname", MAX_NAME);  // 字段名
+    fcatTableDefinition.addIntField("type");                  // 字段数据类型
+    fcatTableDefinition.addIntField("length");                // 字段长度
+    fcatTableDefinition.addIntField("offset");                // 字段偏移量
+    // 设置联合主键(tblname, fldname)，确保同一表中字段名唯一
     fcatTableDefinition.addPrimaryKeys(java.util.Arrays.asList("tblname", "fldname"));
     fcatRecordValueLayout = new TablePhysicalLayout(fcatTableDefinition);
 
-    // 统一处理：检查并创建缺失的系统表
+    // 确保系统表在磁盘上存在，支持增量初始化
     ensureSystemTableExists("minidb_tables", tcatTableDefinition, tx);
     ensureSystemTableExists("minidb_columns", fcatTableDefinition, tx);
   }
 
   /**
-   * 确保系统表存在，如果不存在则创建
-   * @param tblname 表名
-   * @param sch 表结构
-   * @param tx 事务
+   * 确保指定的系统表在磁盘上存在
+   * 
+   * 这是一个私有辅助方法，用于确保关键的系统表（minidb_tables、minidb_columns）
+   * 在数据库初始化时正确创建。它采用惰性创建策略，只有当表文件不存在时才创建。
+   * 
+   * 创建过程：
+   * 1. 检查表文件是否存在（通过块数量判断）
+   * 2. 如果不存在，创建表的物理布局
+   * 3. 分配第一个数据块并格式化
+   * 4. 释放块的内存引用
+   * 
+   * 设计特点：
+   * - 幂等性：多次调用不会产生副作用
+   * - 原子性：在事务控制下执行，确保一致性
+   * - 容错性：创建失败会通过事务机制回滚
+   * 
+   * @param tblname 系统表名（如"minidb_tables"、"minidb_columns"）
+   * @param sch 系统表的结构定义
+   * @param tx 用于创建表的事务上下文
    */
   private void ensureSystemTableExists(String tblname, TableDefinition sch, Transaction tx) {
     String filename = tblname + ".tbl";
     
-    // 如果表文件不存在，则创建
+    // 通过检查文件的块数量来判断表是否已存在
+    // blockCount() 返回0表示文件不存在或为空
     if (tx.blockCount(filename) == 0) {
+      // 创建表的物理布局，用于后续的页面格式化
       TablePhysicalLayout recordValueLayout = new TablePhysicalLayout(sch);
       
-      // 创建数据文件
+      // 为表分配第一个数据块
       com.arjunsk.mini_db.server.d_storage_engine.common.file.BlockId blk = tx.append(filename);
+      
+      // 创建堆记录页面实现，并格式化为空页面
       com.arjunsk.mini_db.server.d_storage_engine.impl.data.heap.page.HeapRecordPageImpl page = 
           new com.arjunsk.mini_db.server.d_storage_engine.impl.data.heap.page.HeapRecordPageImpl(tx, blk, recordValueLayout);
-      page.format();
+      page.format();  // 初始化页面结构，清空所有记录槽
+      
+      // 释放页面的内存引用，允许缓冲区管理器回收
       tx.unpin(blk);
       
       System.out.println("已创建系统表: " + tblname);
@@ -74,48 +144,80 @@ public class TableMgr {
   }
 
   /**
-   * Create a new table having the specified name and schema.
-   *
-   * @param tblname the name of the new table
-   * @param sch     the table's schema
-   * @param tx      the transaction creating the table
+   * 创建新的数据库表
+   * 
+   * 这是表管理器的核心功能之一，负责创建新表的完整流程。该方法执行以下步骤：
+   * 1. 验证表名的唯一性
+   * 2. 创建表的物理存储文件
+   * 3. 在系统表中记录表的元数据
+   * 4. 在系统表中记录表的字段信息
+   * 
+   * 创建流程详解：
+   * 
+   * 阶段1：预检查
+   * - 检查表是否已存在，避免重复创建
+   * - 计算表的物理布局，包括字段偏移量和记录大小
+   * 
+   * 阶段2：物理文件创建
+   * - 创建以表名命名的.tbl文件
+   * - 分配并格式化第一个数据块
+   * - 初始化空的记录页面结构
+   * 
+   * 阶段3：元数据记录
+   * - 在minidb_tables中记录表的基本信息（表名、槽大小）
+   * - 在minidb_columns中记录每个字段的详细信息
+   * 
+   * 事务性保证：
+   * - 所有操作都在同一事务中进行
+   * - 任何步骤失败都会导致整个操作回滚
+   * - 确保数据文件和元数据的一致性
+   * 
+   * @param tblname 要创建的表名，必须在数据库中唯一
+   * @param sch 表的结构定义，包含字段信息和约束
+   * @param tx 执行创建操作的事务上下文
+   * @throws TableAlreadyExistsException 如果指定名称的表已存在
    */
   public void createTable(String tblname, TableDefinition sch, Transaction tx) {
-    // 检查表是否已存在
+    // 阶段1：预检查 - 验证表名唯一性
     if (tableExists(tblname, tx)) {
       throw new TableAlreadyExistsException(tblname);
     }
     
+    // 计算表的物理布局（字段偏移量、记录大小等）
     TablePhysicalLayout recordValueLayout = new TablePhysicalLayout(sch);
 
-    // 1. 先创建实际的数据文件
+    // 阶段2：创建物理存储文件
     String filename = tblname + ".tbl";
     if (tx.blockCount(filename) == 0) {
-      // 创建第一个数据块
+      // 为新表分配第一个数据块
       com.arjunsk.mini_db.server.d_storage_engine.common.file.BlockId blk = tx.append(filename);
-      // 格式化第一个块
+      
+      // 创建并格式化第一个数据页面
       com.arjunsk.mini_db.server.d_storage_engine.impl.data.heap.page.HeapRecordPageImpl page = 
           new com.arjunsk.mini_db.server.d_storage_engine.impl.data.heap.page.HeapRecordPageImpl(tx, blk, recordValueLayout);
-      page.format();
-      tx.unpin(blk);
+      page.format();  // 初始化页面，标记所有记录槽为未使用
+      tx.unpin(blk);  // 释放页面引用，允许缓冲区管理
+      
       System.out.println("已创建表数据文件: " + filename);
     }
 
-    // 2. 写入元数据到系统表
+    // 阶段3：记录表的元数据信息
+    // 3.1 在表目录中记录表的基本信息
     HeapRWRecordScan tcat = new HeapRWRecordScan(tx, "minidb_tables", tcatRecordValueLayout);
     tcat.seekToInsertStart();
-    tcat.setString("tblname", tblname);
-    tcat.setInt("slotsize", recordValueLayout.slotSize());
+    tcat.setString("tblname", tblname);                        // 表名
+    tcat.setInt("slotsize", recordValueLayout.slotSize());     // 记录槽大小
     tcat.close();
 
+    // 3.2 在字段目录中记录每个字段的详细信息
     HeapRWRecordScan fcat = new HeapRWRecordScan(tx, "minidb_columns", fcatRecordValueLayout);
     for (String fldname : sch.fields()) {
       fcat.seekToInsertStart();
-      fcat.setString("tblname", tblname);
-      fcat.setString("fldname", fldname);
-      fcat.setInt("type", sch.type(fldname));
-      fcat.setInt("length", sch.length(fldname));
-      fcat.setInt("offset", recordValueLayout.offset(fldname));
+      fcat.setString("tblname", tblname);                      // 所属表名
+      fcat.setString("fldname", fldname);                      // 字段名
+      fcat.setInt("type", sch.type(fldname));                  // 字段数据类型
+      fcat.setInt("length", sch.length(fldname));              // 字段长度
+      fcat.setInt("offset", recordValueLayout.offset(fldname)); // 字段在记录中的偏移量
     }
     fcat.close();
     
@@ -123,56 +225,120 @@ public class TableMgr {
   }
 
   /**
-   * 检查表是否存在
-   *
-   * @param tblname 表名
-   * @param tx      事务
+   * 检查指定表是否存在于数据库中
+   * 
+   * 这是一个基础的查询方法，通过扫描系统表minidb_tables来判断指定的表是否存在。
+   * 该方法被广泛用于各种表操作的前置检查，确保操作的合法性。
+   * 
+   * 查询机制：
+   * - 顺序扫描minidb_tables系统表
+   * - 比较表名字段，使用精确匹配
+   * - 一旦找到匹配项立即返回，提高效率
+   * 
+   * 性能考虑：
+   * - 对于小型数据库，全表扫描是可接受的
+   * - 未来可考虑在表名上建立索引以提高查询性能
+   * - 系统表通常较小，扫描开销相对较低
+   * 
+   * 使用场景：
+   * - CREATE TABLE前的重复性检查
+   * - DROP TABLE前的存在性验证
+   * - SQL解析器验证表引用的合法性
+   * - DDL操作的前置条件检查
+   * 
+   * @param tblname 要检查的表名
+   * @param tx 执行查询的事务上下文
    * @return 如果表存在返回true，否则返回false
    */
   public boolean tableExists(String tblname, Transaction tx) {
     HeapRWRecordScan tcat = new HeapRWRecordScan(tx, "minidb_tables", tcatRecordValueLayout);
-    while (tcat.next()) {
-      if (tcat.getString("tblname").equals(tblname)) {
-        tcat.close();
-        return true;
+    try {
+      // 顺序扫描表目录，查找匹配的表名
+      while (tcat.next()) {
+        if (tcat.getString("tblname").equals(tblname)) {
+          return true;  // 找到匹配的表，立即返回
+        }
       }
+      return false;  // 扫描完毕未找到，表不存在
+    } finally {
+      // 确保扫描器资源被正确释放
+      tcat.close();
     }
-    tcat.close();
-    return false;
   }
 
   /**
-   * 删除指定的表
-   *
+   * 删除指定的数据库表
+   * 
+   * 这是一个复杂的DDL操作，需要完成表的完整清理工作。删除过程包括：
+   * 1. 验证表的存在性
+   * 2. 清理系统表中的元数据
+   * 3. 删除物理数据文件
+   * 
+   * 删除流程详解：
+   * 
+   * 阶段1：预检查
+   * - 验证表是否存在，避免删除不存在的表
+   * - 为后续操作提供错误处理基础
+   * 
+   * 阶段2：元数据清理
+   * - 从minidb_tables中删除表的基本信息记录
+   * - 从minidb_columns中删除表的所有字段信息记录
+   * - 确保系统表的一致性
+   * 
+   * 阶段3：物理文件清理
+   * - 删除表的.tbl数据文件
+   * - 处理文件系统层面的清理
+   * - 提供详细的操作反馈
+   * 
+   * 事务性考虑：
+   * - 元数据删除操作在事务控制下进行
+   * - 如果事务回滚，元数据修改会被撤销
+   * - 物理文件删除是不可回滚的操作（需要注意）
+   * 
+   * 错误处理：
+   * - 表不存在时抛出专门的异常
+   * - 文件删除失败时记录警告但不中断操作
+   * - 提供详细的操作日志
+   * 
    * @param tblname 要删除的表名
-   * @param tx      事务
+   * @param tx 执行删除操作的事务上下文
+   * @throws TableNotFoundException 如果指定的表不存在
    */
   public void dropTable(String tblname, Transaction tx) {
-    // 检查表是否存在
+    // 阶段1：预检查 - 验证表的存在性
     if (!tableExists(tblname, tx)) {
       throw new TableNotFoundException(tblname);
     }
 
-    // 从minidb_tables表中删除表记录
+    // 阶段2：清理系统表中的元数据
+    // 2.1 从表目录中删除表的基本信息
     HeapRWRecordScan tcat = new HeapRWRecordScan(tx, "minidb_tables", tcatRecordValueLayout);
-    while (tcat.next()) {
-      if (tcat.getString("tblname").equals(tblname)) {
-        tcat.delete();
-        break;
+    try {
+      while (tcat.next()) {
+        if (tcat.getString("tblname").equals(tblname)) {
+          tcat.delete();  // 删除匹配的表记录
+          break;          // 表名唯一，找到后即可退出
+        }
       }
+    } finally {
+      tcat.close();
     }
-    tcat.close();
 
-    // 从minidb_columns表中删除所有字段记录
+    // 2.2 从字段目录中删除表的所有字段信息
     HeapRWRecordScan fcat = new HeapRWRecordScan(tx, "minidb_columns", fcatRecordValueLayout);
-    while (fcat.next()) {
-      if (fcat.getString("tblname").equals(tblname)) {
-        fcat.delete();
+    try {
+      while (fcat.next()) {
+        if (fcat.getString("tblname").equals(tblname)) {
+          fcat.delete();  // 删除属于该表的字段记录
+          // 注意：不能break，因为一个表可能有多个字段记录
+        }
       }
+    } finally {
+      fcat.close();
     }
-    fcat.close();
 
-    // 删除实际的数据文件
+    // 阶段3：删除物理数据文件
+    // 注意：这个操作不在事务控制范围内，是不可回滚的
     try {
       java.io.File dataFile = new java.io.File("minidb/" + tblname + ".tbl");
       if (dataFile.exists()) {
@@ -183,6 +349,7 @@ public class TableMgr {
         }
       }
     } catch (Exception e) {
+      // 文件删除失败不应该中断整个删除操作
       System.out.println("删除数据文件时发生错误: " + e.getMessage());
     }
 

@@ -9,19 +9,17 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 主键约束检查器
- * 负责检查插入数据时是否违反主键唯一性约束
+ * 主键约束检查器 - 验证主键唯一性约束
  */
 public class PrimaryKeyConstraintChecker {
     
     /**
-     * 检查主键约束是否被违反
+     * 检查主键约束是否违反
      * @param tableName 表名
      * @param schema 表结构
      * @param layout 表物理布局
-     * @param newValues 新插入的值映射
+     * @param newValues 新插入的数据
      * @param tx 事务
-     * @throws PrimaryKeyViolationException 如果主键约束被违反
      */
     public static void checkPrimaryKeyConstraint(String tableName, 
                                                TableDefinition schema, 
@@ -34,14 +32,14 @@ public class PrimaryKeyConstraintChecker {
         
         List<String> primaryKeys = schema.getPrimaryKeys();
         
-        // 检查主键字段是否都有值
+        // 1. 检查主键字段是否都有值
         for (String pkField : primaryKeys) {
             if (!newValues.containsKey(pkField) || newValues.get(pkField) == null) {
                 throw new PrimaryKeyViolationException("主键字段 '" + pkField + "' 不能为空");
             }
         }
         
-        // 检查主键值是否已存在
+        // 2. 检查主键值是否已存在
         if (isPrimaryKeyExists(tableName, layout, primaryKeys, newValues, tx)) {
             StringBuilder pkValues = new StringBuilder();
             for (int i = 0; i < primaryKeys.size(); i++) {
@@ -53,13 +51,7 @@ public class PrimaryKeyConstraintChecker {
     }
     
     /**
-     * 检查主键值是否已存在
-     * @param tableName 表名
-     * @param layout 表物理布局
-     * @param primaryKeys 主键字段列表
-     * @param newValues 新值映射
-     * @param tx 事务
-     * @return 如果主键值已存在返回true
+     * 检查主键值是否已存在（私有方法）
      */
     private static boolean isPrimaryKeyExists(String tableName, 
                                             TablePhysicalLayout layout,
@@ -95,11 +87,7 @@ public class PrimaryKeyConstraintChecker {
     }
     
     /**
-     * 从扫描器中获取字段值
-     * @param scan 记录扫描器
-     * @param fieldName 字段名
-     * @param layout 表布局
-     * @return 字段值
+     * 获取字段值（私有方法）
      */
     private static Object getFieldValue(HeapRWRecordScan scan, String fieldName, TablePhysicalLayout layout) {
         int fieldType = layout.schema().type(fieldName);
@@ -114,10 +102,7 @@ public class PrimaryKeyConstraintChecker {
     }
     
     /**
-     * 比较两个值是否相等
-     * @param value1 值1
-     * @param value2 值2
-     * @return 是否相等
+     * 比较两个值是否相等（私有方法）
      */
     private static boolean valuesEqual(Object value1, Object value2) {
         if (value1 == null && value2 == null) {
