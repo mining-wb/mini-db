@@ -181,7 +181,7 @@ public class BetterUpdatePlanner implements UpdatePlanner {
         try {
             mdm.dropTable(data.tableName(), tx);
             System.out.println("表 '" + data.tableName() + "' 删除成功");
-            return 0;
+            return 1;
         } catch (Exception e) {
             System.out.println("删除表 '" + data.tableName() + "' 失败: " + e.getMessage());
             throw e;
