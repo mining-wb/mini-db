@@ -98,11 +98,12 @@ public class BasicQueryEngine implements IQueryEngine {
         Transaction tx = newTx();
         
         try {
+            long  startTime = System.currentTimeMillis();
             int updatedRows = planner.executeUpdate(sql, tx);
             
             // 使用存储计划执行器统计
             StoragePlanExecutor executor = new StoragePlanExecutor(storageEngine, tx);
-            executor.executeUpdatePlan(updatedRows);
+            executor.executeUpdatePlan(updatedRows,startTime);
             
             // 打印统计信息
             System.out.println("=== 存储执行统计 ===");

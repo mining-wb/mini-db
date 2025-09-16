@@ -2,6 +2,7 @@ package com.arjunsk.mini_db.server.a_frontend.impl.derby;
 
 import com.arjunsk.mini_db.server.a_frontend.IParser;
 import com.arjunsk.mini_db.server.a_frontend.common.domain.clause.A_Predicate;
+import com.arjunsk.mini_db.server.a_frontend.common.exception.BadSyntaxException;
 import com.arjunsk.mini_db.server.a_frontend.common.domain.clause.B_Term;
 import com.arjunsk.mini_db.server.a_frontend.common.domain.clause.C_Expression;
 import com.arjunsk.mini_db.server.a_frontend.common.domain.clause.D_Constant;
@@ -19,6 +20,11 @@ public class DerbyParser implements IParser {
     private DerbyLexer lex;
 
     public DerbyParser(String s) {
+        // 验证SQL语句不为空
+        if (s == null || s.trim().isEmpty()) {
+            throw new BadSyntaxException("SQL语句不能为空");
+        }
+        // 注意：分号在CLI层面已经被移除，这里不需要再次验证
         lex = new DerbyLexer(s);
     }
 

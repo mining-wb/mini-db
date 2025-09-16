@@ -118,7 +118,7 @@ public class MySqlStatementVisitor extends MySQLStatementBaseVisitor {
         // 简化处理：从整个上下文中解析ADD COLUMN信息
         String alterText = ctx.getText();
         
-        // 由于解析器可能没有正确处理空格，我们需要手动解析
+        // 由于解析器可能没有正确处理空格，需要手动解析
         // 查找 "ADDCOLUMN" 或 "ADD COLUMN" 模式
         String upperText = alterText.toUpperCase();
         int addIndex = -1;

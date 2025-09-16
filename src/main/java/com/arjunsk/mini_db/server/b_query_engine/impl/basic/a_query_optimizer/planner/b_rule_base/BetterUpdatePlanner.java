@@ -34,7 +34,7 @@ public class BetterUpdatePlanner implements UpdatePlanner {
 
     public int executeCreateTable(CreateTableData data, Transaction tx) {
         mdm.createTable(data.tableName(), data.newSchema(), tx);
-        return 0;
+        return 1;
     }
 
 
@@ -44,6 +44,7 @@ public class BetterUpdatePlanner implements UpdatePlanner {
     }
 
     public int executeInsert(InsertData data, Transaction tx) {
+        int result = 0;
         String tblname = data.tableName();
         Plan p = new A_TablePlan(tx, tblname, mdm);
 
@@ -56,52 +57,66 @@ public class BetterUpdatePlanner implements UpdatePlanner {
         // 构建新值映射用于主键约束检查
         Map<String, Object> newValues = new HashMap<>();
         Iterator<D_Constant> valIter = data.vals().iterator();
-        for (String fldname : fields) {
-            D_Constant val = valIter.next();
-            if (val != null) {
-                // 根据字段类型转换值
-                if (p.schema().type(fldname) == java.sql.Types.INTEGER) {
-                    newValues.put(fldname, val.asInt());
-                } else {
-                    newValues.put(fldname, val.asString());
+        Iterator<D_Constant> it = data.vals().iterator();
+        D_Constant val1 = it.next();
+
+        // 获取读写扫描器
+        RWRecordScan scan = (RWRecordScan) p.open();
+
+        do {
+            //循环以插入数据
+            for (String fldname : fields) {
+                //判断类型是否相等
+                if (p.schema().type(fldname) == java.sql.Types.INTEGER && val1.asInt() == null) {
+                    throw new RuntimeException("字段类型不匹配，无法插入数据:" + fldname + "需要Integer");
+                } else if (p.schema().type(fldname) == java.sql.Types.VARCHAR && val1.asString() == null) {
+                    throw new RuntimeException("字段类型不匹配，无法插入数据:" + fldname + "需要Varchar");
                 }
+                if (val1 != null) {
+                    // 根据字段类型转换值
+                    if (p.schema().type(fldname) == java.sql.Types.INTEGER) {
+                        newValues.put(fldname, val1.asInt());
+                    } else {
+                        newValues.put(fldname, val1.asString());
+                    }
+                }
+                if(it.hasNext()) val1 = it.next();
             }
-        }
+
+
+
 
         // 检查主键约束
         TablePhysicalLayout layout = mdm.getLayout(tblname, tx);
         PrimaryKeyConstraintChecker.checkPrimaryKeyConstraint(tblname, p.schema(), layout, newValues, tx);
 
-        // first, insert the record
-        RWRecordScan scan = (RWRecordScan) p.open();
+        //找到插入的位置
         scan.seekToInsertStart();
 
         // Get index information before inserting data
         Map<String, IndexInfo> indexes = mdm.getIndexInfo(tblname, tx);
         
         // Insert all field values first
-        valIter = data.vals().iterator();
         for (String fldname : fields) {
+            //移动D_Constant迭代器
             D_Constant val = valIter.next();
             scan.setVal(fldname, val);
-        }
-        
-        // Get the record key after all data is inserted
-        RecordKey recordKey = scan.getRid();
-        
-        // Now update all indexes with the inserted data
-        valIter = data.vals().iterator();
-        for (String fldname : fields) {
-            D_Constant val = valIter.next();
+
+            // Get the record key after data is inserted
+            RecordKey recordKey = scan.getRid();
+            // Now update indexes with the inserted data
             IndexInfo ii = indexes.get(fldname);
             if (ii != null) {
                 RWIndexScan idx = ii.open();
                 idx.insert(val, recordKey);
                 idx.close();
             }
+
         }
+            result++;
+        } while (it.hasNext());
         scan.close();
-        return 1;
+        return result;
     }
 
     public int executeDelete(DeleteData data, Transaction tx) {
@@ -166,7 +181,7 @@ public class BetterUpdatePlanner implements UpdatePlanner {
         try {
             mdm.dropTable(data.tableName(), tx);
             System.out.println("表 '" + data.tableName() + "' 删除成功");
-            return 0;
+            return 1;
         } catch (Exception e) {
             System.out.println("删除表 '" + data.tableName() + "' 失败: " + e.getMessage());
             throw e;
@@ -192,6 +207,4 @@ public class BetterUpdatePlanner implements UpdatePlanner {
             throw e;
         }
     }
-
-
 }

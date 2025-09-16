@@ -38,10 +38,14 @@ public class MiniDbCli {
         continue;
       }
       
-      // 移除末尾的分号（如果有的话）
-      if (sql.endsWith(";")) {
-        sql = sql.substring(0, sql.length() - 1).trim();
+      // 验证SQL语句必须以分号结尾
+      if (!sql.endsWith(";")) {
+        System.out.println("❌ 错误: SQL语句必须以分号(;)结尾");
+        continue;
       }
+      
+      // 移除末尾的分号
+      sql = sql.substring(0, sql.length() - 1).trim();
 
       TableDto result;
       try {

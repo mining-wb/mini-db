@@ -9,7 +9,7 @@ import org.apache.shardingsphere.sql.parser.autogen.MySQLStatementParser;
 import org.apache.shardingsphere.sql.parser.mysql.parser.MySQLLexer;
 
 /**
- * 支持增强错误处理的MySQL方言ANTLR解析器
+ * 支持增强错误处理的MySQL方言ANTLR解析器,语法分析器
  */
 public class MySqlParser implements IParser {
 
@@ -21,6 +21,8 @@ public class MySqlParser implements IParser {
             if (sql == null || sql.trim().isEmpty()) {
                 throw new BadSyntaxException("SQL语句不能为空");
             }
+            
+            // 注意：分号在CLI层面已经被移除，这里不需要再次验证
 
             MySQLLexer lexer = new MySQLLexer(CharStreams.fromString(sql));
             CommonTokenStream tokens = new CommonTokenStream(lexer);
