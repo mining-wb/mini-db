@@ -308,6 +308,9 @@ mini-db/
 删除不存在表
 ![删除不存在表](images/shanchubucunzaibiao.png)
 
+语法错误
+![语法错误](images/yufacuowu.png)
+
 ### 📊 性能基准测试结果
 
 #### 缓存性能优化效果
