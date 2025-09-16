@@ -22,10 +22,7 @@ public class MySqlParser implements IParser {
                 throw new BadSyntaxException("SQL语句不能为空");
             }
             
-            // 验证SQL语句必须以分号结尾（在CLI层面已经验证，这里作为双重保险）
-            if (!sql.trim().endsWith(";")) {
-                throw new BadSyntaxException("SQL语句必须以分号(;)结尾");
-            }
+            // 注意：分号在CLI层面已经被移除，这里不需要再次验证
 
             MySQLLexer lexer = new MySQLLexer(CharStreams.fromString(sql));
             CommonTokenStream tokens = new CommonTokenStream(lexer);
