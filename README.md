@@ -246,23 +246,34 @@ mini-db/
 #### 4.1 系统初始化测试
 **测试内容**：引擎初始化、系统表创建、用户表初始化
 **测试截图位置**：
-![系统初始化测试](screenshots/01_system_initialization.png)
+![系统初始化](images/start.png)
 
 #### 4.2 DDL操作测试
 **测试内容**：CREATE TABLE、ALTER TABLE ADD/DROP COLUMN、DROP TABLE
 **测试截图位置**：
-![DDL操作测试](screenshots/02_ddl_operations.png)
+![CREATE TABLE](images/CREATE_TABLE.png)
+![ALTER TABLE ADD COLUMN](images/ALTER_TABLE.png)
+![RESULT](images/SELECT_ALTER.png)
+![ALTER TABLE DROP COLUMN](images/DROP_COLUMN.png)
+![RESULT](images/SELECT_DROP_COLUMN.png)
+![DROP TABLE]
 
 #### 4.3 DML查询语句测试
 **测试内容**：SELECT语句、WHERE条件、复杂查询
 **测试截图位置**：
-![查询语句测试](screenshots/03_query_operations.png)
+![SELECT](images/SELECT_ALL_INSERT.png)
+![SELECT ... WHERE](images/SELECT_UPDATE.png)
+![SELECT COLUMNS](images/SELECT_COLUMNS.png)
 
 #### 4.4 DML更新语句测试  
 **测试内容**：INSERT、UPDATE、DELETE操作
 **测试截图位置**：
-![更新语句测试](screenshots/04_update_operations.png)
-
+![INSERT 1](images/INSERT_ONE.png)
+![INSERT 4](images/INSERT_MULTI.png)
+![RESULT](images/SELECT_ALL_INSERT.png)
+![UPDATE](images/UPDATE.png)
+![RESULT](images/SELECT_UPDATE.png)
+![输入图片说明](images/DELETE.png)
 #### 4.5 缓存性能统计测试
 **测试内容**：缓存命中率、页面替换、性能监控
 **重点展示**：缓存机制对查询性能的显著优化效果
