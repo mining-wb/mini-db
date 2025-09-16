@@ -34,7 +34,7 @@ public class BetterUpdatePlanner implements UpdatePlanner {
 
     public int executeCreateTable(CreateTableData data, Transaction tx) {
         mdm.createTable(data.tableName(), data.newSchema(), tx);
-        return 0;
+        return 1;
     }
 
 
