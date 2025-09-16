@@ -363,7 +363,6 @@ public class TableMgr {
     while (tcat.next()) {
       if (tcat.getString("tblname").equals(tblname)) {
         tcat.setInt("slotsize", newLayout.slotSize());
-        System.out.println("更新表槽大小: " + newLayout.slotSize());
         break;
       }
     }
@@ -428,13 +427,9 @@ public class TableMgr {
         for (Map<String, Object> record : backupData) {
           newScan.seekToInsertStart();
           
-          // 调试信息：显示正在插入的数据
-          System.out.println("插入记录: " + record);
-          
           for (String fieldName : newLayout.schema().fields()) {
             if (record.containsKey(fieldName)) {
               Object value = record.get(fieldName);
-              System.out.println("设置字段 '" + fieldName + "' = " + value + " (类型: " + newLayout.schema().type(fieldName) + ")");
               
               // 使用与ADD COLUMN相同的类型判断和设置逻辑
               if (newLayout.schema().type(fieldName) == 4) { // INTEGER
@@ -442,8 +437,6 @@ public class TableMgr {
               } else { // VARCHAR
                 newScan.setString(fieldName, (String) value);
               }
-            } else {
-              System.out.println("警告：字段 '" + fieldName + "' 在备份数据中不存在");
             }
           }
         }

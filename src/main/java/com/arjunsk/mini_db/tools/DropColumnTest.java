@@ -79,8 +79,8 @@ public class DropColumnTest {
         try {
             System.out.println("执行: " + sql);
             
-            // 添加表布局调试信息
-            if (sql.toUpperCase().contains("FROM")) {
+            // 简化的表布局信息（仅在关键测试步骤显示）
+            if (sql.toUpperCase().contains("FROM") && sql.toUpperCase().contains("simple_test")) {
                 String tableName = extractTableName(sql);
                 if (tableName != null && db instanceof com.arjunsk.mini_db.server.b_query_engine.impl.basic.BasicQueryEngine) {
                     com.arjunsk.mini_db.server.b_query_engine.impl.basic.BasicQueryEngine basicDb = 
@@ -91,11 +91,10 @@ public class DropColumnTest {
                         com.arjunsk.mini_db.server.b_query_engine.common.catalog.table.TablePhysicalLayout layout = 
                             basicDb.getMetadataMgr().getLayout(tableName, debugTx);
                         
-                        System.out.println("查询时表布局: 字段=" + layout.schema().fields() + 
-                                         ", 槽大小=" + layout.slotSize());
+                        System.out.println("表结构: " + layout.schema().fields());
                         debugTx.commit();
                     } catch (Exception e) {
-                        System.err.println("获取表布局调试信息失败: " + e.getMessage());
+                        // 静默处理调试信息获取失败
                     }
                 }
             }
