@@ -273,7 +273,9 @@ mini-db/
 ![RESULT](images/SELECT_ALL_INSERT.png)
 ![UPDATE](images/UPDATE.png)
 ![RESULT](images/SELECT_UPDATE.png)
-![输入图片说明](images/DELETE.png)
+![DELETE](images/DELETE.png)
+![RESULT](images/SELECT_DELETE.png)
+
 #### 4.5 缓存性能统计测试
 **测试内容**：缓存命中率、页面替换、性能监控
 **重点展示**：缓存机制对查询性能的显著优化效果
