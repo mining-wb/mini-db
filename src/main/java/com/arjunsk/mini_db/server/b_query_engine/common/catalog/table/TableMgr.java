@@ -325,29 +325,45 @@ public class TableMgr {
 
   /**
    * 重新计算表的布局和slot size
+   * 使用TablePhysicalLayout的标准计算方法确保正确性
    */
   private void recalculateTableLayout(String tblname, Transaction tx) {
-    // 获取所有剩余的列
+    // 重新构建表定义
+    TableDefinition sch = new TableDefinition();
+    Map<String, Integer> offsets = new HashMap<>();
+    
+    // 获取所有剩余的列信息
     HeapRWRecordScan fcat = new HeapRWRecordScan(tx, "minidb_columns", fcatRecordValueLayout);
-    int newSlotSize = 0;
-    int currentOffset = 0;
-
-    // 重新计算每列的偏移量和总大小
     while (fcat.next()) {
       if (fcat.getString("tblname").equals(tblname)) {
-        int length = fcat.getInt("length");
-        fcat.setInt("offset", currentOffset);
-        currentOffset += length;
-        newSlotSize = currentOffset;
+        String fldname = fcat.getString("fldname");
+        int fldtype = fcat.getInt("type");
+        int fldlen = fcat.getInt("length");
+        sch.addField(fldname, fldtype, fldlen);
       }
     }
     fcat.close();
 
-    // 更新表的slot size
+    // 使用TablePhysicalLayout重新计算正确的布局
+    TablePhysicalLayout newLayout = new TablePhysicalLayout(sch);
+    
+    // 更新每列的偏移量
+    fcat = new HeapRWRecordScan(tx, "minidb_columns", fcatRecordValueLayout);
+    while (fcat.next()) {
+      if (fcat.getString("tblname").equals(tblname)) {
+        String fldname = fcat.getString("fldname");
+        int newOffset = newLayout.offset(fldname);
+        fcat.setInt("offset", newOffset);
+      }
+    }
+    fcat.close();
+
+    // 更新表的slot size为正确计算的值
     HeapRWRecordScan tcat = new HeapRWRecordScan(tx, "minidb_tables", tcatRecordValueLayout);
     while (tcat.next()) {
       if (tcat.getString("tblname").equals(tblname)) {
-        tcat.setInt("slotsize", newSlotSize);
+        tcat.setInt("slotsize", newLayout.slotSize());
+        System.out.println("更新表槽大小: " + newLayout.slotSize());
         break;
       }
     }
@@ -356,6 +372,7 @@ public class TableMgr {
 
   /**
    * 为DROP COLUMN操作迁移数据，移除被删除的列
+   * 采用与ADD COLUMN相同的可靠数据迁移策略
    *
    * @param tblname      表名
    * @param oldLayout    删除列之前的表布局
@@ -363,84 +380,89 @@ public class TableMgr {
    * @param tx           事务
    */
   private int migrateDataForDropColumn(String tblname, TablePhysicalLayout oldLayout, String droppedColumn, Transaction tx) {
-    System.out.println("开始数据迁移：移除列 '" + droppedColumn + "' 的数据...");
-    
-    // 备份现有数据（只保存不被删除的列）
-    List<Map<String, Object>> backupData = new ArrayList<>();
-    HeapRWRecordScan oldScan = new HeapRWRecordScan(tx, tblname, oldLayout);
-    
-    int recordCount = 0;
-    while (oldScan.next()) {
-      Map<String, Object> record = new HashMap<>();
+    try {
+      System.out.println("开始数据迁移：移除列 '" + droppedColumn + "' 的数据...");
       
-      // 只保存不被删除的列的数据
-      for (String fieldName : oldLayout.schema().fields()) {
-        if (!fieldName.equals(droppedColumn)) {
-          try {
-            if (oldLayout.schema().type(fieldName) == java.sql.Types.INTEGER) {
+      // 1. 备份现有数据（排除要删除的列）
+      List<Map<String, Object>> backupData = new ArrayList<>();
+      HeapRWRecordScan oldScan = new HeapRWRecordScan(tx, tblname, oldLayout);
+      
+      while (oldScan.next()) {
+        Map<String, Object> record = new HashMap<>();
+        for (String fieldName : oldLayout.schema().fields()) {
+          if (!fieldName.equals(droppedColumn)) {
+            // 使用与ADD COLUMN相同的类型判断逻辑
+            if (oldLayout.schema().type(fieldName) == 4) { // INTEGER
               record.put(fieldName, oldScan.getInt(fieldName));
-            } else {
+            } else { // VARCHAR
               record.put(fieldName, oldScan.getString(fieldName));
             }
-          } catch (Exception e) {
-            System.err.println("读取字段 '" + fieldName + "' 时出错: " + e.getMessage());
           }
         }
+        backupData.add(record);
       }
-      backupData.add(record);
-      recordCount++;
-    }
-    oldScan.close();
-    
-    System.out.println("备份了 " + recordCount + " 条记录（移除列 '" + droppedColumn + "' 的数据）");
-    
-    // 清空表
-    System.out.println("清空表以准备数据迁移...");
-    HeapRWRecordScan clearScan = new HeapRWRecordScan(tx, tblname, oldLayout);
-    while (clearScan.next()) {
-      clearScan.delete();
-    }
-    clearScan.close();
-    
-    // 先删除列元数据，然后获取新布局
-    deleteColumnMetadata(tblname, droppedColumn, tx);
-    recalculateTableLayout(tblname, tx);
-    
-    // 获取新的表布局
-    TablePhysicalLayout newLayout = getLayout(tblname, tx);
-    
-    // 使用新布局重新插入数据
-    System.out.println("使用新布局重新插入数据...");
-    HeapRWRecordScan newScan = new HeapRWRecordScan(tx, tblname, newLayout);
-    
-    int insertedCount = 0;
-    for (Map<String, Object> record : backupData) {
-      newScan.seekToInsertStart();
+      oldScan.close();
       
-      // 插入所有保留的列数据
-      for (String fieldName : newLayout.schema().fields()) {
-        if (record.containsKey(fieldName)) {
-          Object value = record.get(fieldName);
-          if (value != null) {
-            try {
-              if (newLayout.schema().type(fieldName) == java.sql.Types.INTEGER) {
+      System.out.println("备份了 " + backupData.size() + " 条记录（排除列 '" + droppedColumn + "'）");
+      
+      // 2. 清空表（删除所有数据）
+      if (!backupData.isEmpty()) {
+        System.out.println("清空表以准备数据迁移...");
+        HeapRWRecordScan clearScan = new HeapRWRecordScan(tx, tblname, oldLayout);
+        while (clearScan.next()) {
+          clearScan.delete();
+        }
+        clearScan.close();
+      }
+      
+      // 3. 删除列元数据并重新计算布局
+      deleteColumnMetadata(tblname, droppedColumn, tx);
+      recalculateTableLayout(tblname, tx);
+      
+      // 4. 使用新布局重新插入数据
+      if (!backupData.isEmpty()) {
+        System.out.println("使用新布局重新插入数据...");
+        TablePhysicalLayout newLayout = getLayout(tblname, tx);
+        HeapRWRecordScan newScan = new HeapRWRecordScan(tx, tblname, newLayout);
+        
+        for (Map<String, Object> record : backupData) {
+          newScan.seekToInsertStart();
+          
+          // 调试信息：显示正在插入的数据
+          System.out.println("插入记录: " + record);
+          
+          for (String fieldName : newLayout.schema().fields()) {
+            if (record.containsKey(fieldName)) {
+              Object value = record.get(fieldName);
+              System.out.println("设置字段 '" + fieldName + "' = " + value + " (类型: " + newLayout.schema().type(fieldName) + ")");
+              
+              // 使用与ADD COLUMN相同的类型判断和设置逻辑
+              if (newLayout.schema().type(fieldName) == 4) { // INTEGER
                 newScan.setInt(fieldName, (Integer) value);
-              } else {
+              } else { // VARCHAR
                 newScan.setString(fieldName, (String) value);
               }
-            } catch (Exception e) {
-              System.err.println("插入字段 '" + fieldName + "' 时出错: " + e.getMessage());
+            } else {
+              System.out.println("警告：字段 '" + fieldName + "' 在备份数据中不存在");
             }
           }
         }
+        newScan.close();
+        System.out.println("数据迁移完成，重新插入了 " + backupData.size() + " 条记录");
+        
+        // 强制刷新缓冲区，确保数据写入磁盘
+        // 注意：这里简化处理，依赖事务提交时的自动刷新
+        
+        return backupData.size();
       }
       
-      insertedCount++;
+      return 0;
+      
+    } catch (Exception e) {
+      System.err.println("DROP COLUMN数据迁移失败: " + e.getMessage());
+      e.printStackTrace();
+      throw new RuntimeException("DROP COLUMN数据迁移失败", e);
     }
-    newScan.close();
-    
-    System.out.println("数据迁移完成，重新插入了 " + insertedCount + " 条记录");
-    return insertedCount;
   }
   
   /**
