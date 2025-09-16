@@ -50,12 +50,12 @@ public class MetadataMgr {
         return statmgr.getStatInfo(tblname, layout, tx);
     }
 
-    public void addColumn(String tblname, String columnName, String columnType, int columnLength, Transaction tx) {
-        tblmgr.addColumn(tblname, columnName, columnType, columnLength, tx);
+    public int addColumn(String tblname, String columnName, String columnType, int columnLength, Transaction tx) {
+        return tblmgr.addColumn(tblname, columnName, columnType, columnLength, tx);
     }
 
-    public void dropColumn(String tblname, String columnName, Transaction tx) {
-        tblmgr.dropColumn(tblname, columnName, tx);
+    public int dropColumn(String tblname, String columnName, Transaction tx) {
+        return tblmgr.dropColumn(tblname, columnName, tx);
     }
 
     public TableMgr getTableMgr() {

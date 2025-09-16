@@ -236,7 +236,7 @@ public class TableMgr {
    * @param columnLength 新列长度（仅对varchar有效）
    * @param tx          事务
    */
-  public void addColumn(String tblname, String columnName, String columnType, int columnLength, Transaction tx) {
+  public int addColumn(String tblname, String columnName, String columnType, int columnLength, Transaction tx) {
     // 检查表是否存在
     if (!tableExists(tblname, tx)) {
       throw new RuntimeException("表 '" + tblname + "' 不存在");
@@ -289,7 +289,7 @@ public class TableMgr {
 
     // 重要：处理现有数据 - 将旧格式的记录转换为新格式
     // 实现数据迁移：备份现有数据，然后重新插入到新格式中
-    migrateExistingData(tblname, currentLayout, tx);
+    return migrateExistingData(tblname, currentLayout, tx);
   }
 
   /**
@@ -299,7 +299,7 @@ public class TableMgr {
    * @param columnName 要删除的列名
    * @param tx         事务
    */
-  public void dropColumn(String tblname, String columnName, Transaction tx) {
+  public int dropColumn(String tblname, String columnName, Transaction tx) {
     // 检查表是否存在
     if (!tableExists(tblname, tx)) {
       throw new RuntimeException("表 '" + tblname + "' 不存在");
@@ -331,9 +331,10 @@ public class TableMgr {
     recalculateTableLayout(tblname, tx);
 
     // 重要：迁移现有数据，移除被删除的列数据
-    migrateDataForDropColumn(tblname, currentLayout, columnName, tx);
+    int result = migrateDataForDropColumn(tblname, currentLayout, columnName, tx);
 
     System.out.println("列 '" + columnName + "' 已从表 '" + tblname + "' 中删除");
+    return result;
   }
 
   /**
@@ -375,7 +376,7 @@ public class TableMgr {
    * @param droppedColumn 被删除的列名
    * @param tx           事务
    */
-  private void migrateDataForDropColumn(String tblname, TablePhysicalLayout oldLayout, String droppedColumn, Transaction tx) {
+  private int migrateDataForDropColumn(String tblname, TablePhysicalLayout oldLayout, String droppedColumn, Transaction tx) {
     System.out.println("开始数据迁移：移除列 '" + droppedColumn + "' 的数据...");
     
     // 获取新的表布局（删除列之后）
@@ -437,6 +438,7 @@ public class TableMgr {
     newScan.close();
     
     System.out.println("数据迁移完成，重新插入了 " + insertedCount + " 条记录");
+    return insertedCount;
   }
 
   /**
@@ -468,7 +470,7 @@ public class TableMgr {
    * @param oldLayout 旧的表布局
    * @param tx 事务
    */
-  private void migrateExistingData(String tblname, TablePhysicalLayout oldLayout, Transaction tx) {
+  private int migrateExistingData(String tblname, TablePhysicalLayout oldLayout, Transaction tx) {
     try {
       System.out.println("开始数据迁移：备份现有数据...");
       
@@ -522,6 +524,7 @@ public class TableMgr {
         }
         newScan.close();
         System.out.println("数据迁移完成，重新插入了 " + backupData.size() + " 条记录");
+        return backupData.size();
       }
       
     } catch (Exception e) {
@@ -529,6 +532,7 @@ public class TableMgr {
       e.printStackTrace();
       throw new RuntimeException("数据迁移失败", e);
     }
+      return 0;
   }
 
 }

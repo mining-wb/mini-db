@@ -189,6 +189,7 @@ public class BetterUpdatePlanner implements UpdatePlanner {
 
     public int executeAlterTable(AlterTableData data, Transaction tx) {
         try {
+            int  result = 0;
             if (data.isAddColumn()) {
                 // 添加列操作
                 System.out.println("添加列 '" + data.columnName() + "' 到表 '" + data.tableName() + "'");
@@ -199,7 +200,7 @@ public class BetterUpdatePlanner implements UpdatePlanner {
                 String baseType = parseBaseType(columnType);
                 
                 // 调用 MetadataMgr 来实际修改表结构
-                mdm.addColumn(data.tableName(), data.columnName(), baseType, columnLength, tx);
+                result = mdm.addColumn(data.tableName(), data.columnName(), baseType, columnLength, tx);
                 
                 System.out.println("成功添加列 '" + data.columnName() + "' (" + columnType + ") 到表 '" + data.tableName() + "'");
                 
@@ -208,12 +209,12 @@ public class BetterUpdatePlanner implements UpdatePlanner {
                 System.out.println("删除列 '" + data.columnName() + "' 从表 '" + data.tableName() + "'");
                 
                 // 调用 MetadataMgr 来删除列
-                mdm.dropColumn(data.tableName(), data.columnName(), tx);
+                result = mdm.dropColumn(data.tableName(), data.columnName(), tx);
                 
                 System.out.println("成功删除列 '" + data.columnName() + "' 从表 '" + data.tableName() + "'");
             }
             
-            return 0;
+            return result;
         } catch (Exception e) {
             System.out.println("修改表 '" + data.tableName() + "' 失败: " + e.getMessage());
             throw e;
