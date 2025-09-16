@@ -343,7 +343,7 @@ ALTER TABLE DROP COLUMN：
 ## 5. 高效的团队合作
 
 ### 🤝 Git协作工作流
-> *[此处将插入Git Flow协作图]*
+> ![输入图片说明](images/git_flow.png)
 
 ### 团队协作特色
 - ✅ **模块化分工**：每个成员负责完整的功能模块
