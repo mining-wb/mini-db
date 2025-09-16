@@ -46,6 +46,7 @@ public class BetterQueryPlanner implements QueryPlanner {
             D_Constant columnValue = data.pred().equatesWithConstant(columnName);
             if (columnValue != null) {
                 IndexInfo columnIndexInfo = indexes.get(columnName);
+                //如果可以使用索引，创建使用索引的计划。
                 p = new B_SelectWithIndexPlan(p, columnIndexInfo, columnValue);
 
                 indexFound = true;
@@ -54,6 +55,7 @@ public class BetterQueryPlanner implements QueryPlanner {
             }
         }
 
+        //如果不能使用索引，则创建不带索引的计划。
         if (!indexFound) p = new B_SelectPlan(p, data.pred());
 
         // 处理SELECT * - 如果字段列表为空，使用表模式中的所有字段

@@ -1,6 +1,5 @@
 package com.arjunsk.mini_db.server;
 
-import com.arjunsk.mini_db.server.b_query_engine.IQueryEngine;
 import com.arjunsk.mini_db.server.b_query_engine.impl.basic.BasicQueryEngine;
 import com.arjunsk.mini_db.server.b_query_engine.impl.calcite.CalciteQueryEngine;
 

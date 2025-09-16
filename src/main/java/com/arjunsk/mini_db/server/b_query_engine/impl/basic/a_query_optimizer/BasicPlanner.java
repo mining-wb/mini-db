@@ -21,6 +21,7 @@ public class BasicPlanner {
         this.updatePlanner = updatePlanner;
     }
 
+    // 生成执行计划
     public Plan createQueryPlan(String qry, Transaction tx) {
         IParser parser = new MySqlParser(qry);
         QueryData data = parser.queryCmd();

@@ -9,7 +9,7 @@ import org.apache.shardingsphere.sql.parser.autogen.MySQLStatementParser;
 import org.apache.shardingsphere.sql.parser.mysql.parser.MySQLLexer;
 
 /**
- * 支持增强错误处理的MySQL方言ANTLR解析器
+ * 支持增强错误处理的MySQL方言ANTLR解析器,语法分析器
  */
 public class MySqlParser implements IParser {
 
