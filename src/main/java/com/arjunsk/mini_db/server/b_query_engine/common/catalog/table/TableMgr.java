@@ -5,7 +5,9 @@ import com.arjunsk.mini_db.server.a_frontend.common.exception.TableNotFoundExcep
 import com.arjunsk.mini_db.server.d_storage_engine.common.transaction.Transaction;
 import com.arjunsk.mini_db.server.d_storage_engine.impl.data.heap.HeapRWRecordScan;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -311,6 +313,9 @@ public class TableMgr {
     // 检查是否为主键列（简化实现，这里暂时跳过主键检查）
     // TODO: 添加主键检查逻辑
 
+    // 获取当前表的布局（删除列之前）
+    TablePhysicalLayout currentLayout = getLayout(tblname, tx);
+    
     // 从minidb_columns表中删除列记录
     HeapRWRecordScan fcat = new HeapRWRecordScan(tx, "minidb_columns", fcatRecordValueLayout);
     while (fcat.next()) {
@@ -324,6 +329,9 @@ public class TableMgr {
 
     // 重新计算表的布局和slot size
     recalculateTableLayout(tblname, tx);
+
+    // 重要：迁移现有数据，移除被删除的列数据
+    migrateDataForDropColumn(tblname, currentLayout, columnName, tx);
 
     System.out.println("列 '" + columnName + "' 已从表 '" + tblname + "' 中删除");
   }
@@ -357,6 +365,78 @@ public class TableMgr {
       }
     }
     tcat.close();
+  }
+
+  /**
+   * 为DROP COLUMN操作迁移数据，移除被删除的列
+   *
+   * @param tblname      表名
+   * @param oldLayout    删除列之前的表布局
+   * @param droppedColumn 被删除的列名
+   * @param tx           事务
+   */
+  private void migrateDataForDropColumn(String tblname, TablePhysicalLayout oldLayout, String droppedColumn, Transaction tx) {
+    System.out.println("开始数据迁移：移除列 '" + droppedColumn + "' 的数据...");
+    
+    // 获取新的表布局（删除列之后）
+    TablePhysicalLayout newLayout = getLayout(tblname, tx);
+    
+    // 备份现有数据
+    List<Map<String, Object>> backupData = new ArrayList<>();
+    HeapRWRecordScan oldScan = new HeapRWRecordScan(tx, tblname, oldLayout);
+    
+    int recordCount = 0;
+    while (oldScan.next()) {
+      Map<String, Object> record = new HashMap<>();
+      
+      // 只保存不被删除的列的数据
+      for (String fieldName : oldLayout.schema().fields()) {
+        if (!fieldName.equals(droppedColumn)) {
+          if (oldLayout.schema().type(fieldName) == java.sql.Types.INTEGER) {
+            record.put(fieldName, oldScan.getInt(fieldName));
+          } else {
+            record.put(fieldName, oldScan.getString(fieldName));
+          }
+        }
+      }
+      backupData.add(record);
+      recordCount++;
+    }
+    oldScan.close();
+    
+    System.out.println("备份了 " + recordCount + " 条记录（移除列 '" + droppedColumn + "' 的数据）");
+    
+    // 清空表
+    System.out.println("清空表以准备数据迁移...");
+    HeapRWRecordScan clearScan = new HeapRWRecordScan(tx, tblname, oldLayout);
+    while (clearScan.next()) {
+      clearScan.delete();
+    }
+    clearScan.close();
+    
+    // 使用新布局重新插入数据
+    System.out.println("使用新布局重新插入数据...");
+    HeapRWRecordScan newScan = new HeapRWRecordScan(tx, tblname, newLayout);
+    
+    int insertedCount = 0;
+    for (Map<String, Object> record : backupData) {
+      newScan.seekToInsertStart();
+      
+      // 插入所有保留的列数据
+      for (String fieldName : newLayout.schema().fields()) {
+        if (record.containsKey(fieldName)) {
+          if (newLayout.schema().type(fieldName) == java.sql.Types.INTEGER) {
+            newScan.setInt(fieldName, (Integer) record.get(fieldName));
+          } else {
+            newScan.setString(fieldName, (String) record.get(fieldName));
+          }
+        }
+      }
+      insertedCount++;
+    }
+    newScan.close();
+    
+    System.out.println("数据迁移完成，重新插入了 " + insertedCount + " 条记录");
   }
 
   /**
