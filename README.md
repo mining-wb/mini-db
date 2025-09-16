@@ -296,16 +296,16 @@ mini-db/
 #### 4.8 错误处理测试
 **测试内容**：语法错误定位、语义错误提示、异常处理
 **测试截图位置**：
-###重复创建表
+重复创建表
 ![重复创建表](images/chongfuchuangjianbiao.png)
 
-###操作不存在的表
+操作不存在的表
 ![操作不存在的表](images/caozuobucunzaibiao.png)
 
-###选择不存在表
+选择不存在表
 ![选择不存在表](images/xuanzebucunzaizidaun.png)
 
-###删除不存在表
+删除不存在表
 ![删除不存在表](images/shanchubucunzaibiao.png)
 
 ### 📊 性能基准测试结果
