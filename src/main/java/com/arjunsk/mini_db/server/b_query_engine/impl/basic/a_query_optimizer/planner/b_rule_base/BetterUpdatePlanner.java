@@ -58,6 +58,13 @@ public class BetterUpdatePlanner implements UpdatePlanner {
         Iterator<D_Constant> valIter = data.vals().iterator();
         for (String fldname : fields) {
             D_Constant val = valIter.next();
+            //判断类型是否相等
+            if(p.schema().type(fldname) == java.sql.Types.INTEGER && val.asInt() == null) {
+                throw new RuntimeException("字段类型不匹配，无法插入数据:"+fldname+"需要Integer");
+            }
+            else  if(p.schema().type(fldname) == java.sql.Types.VARCHAR && val.asString() == null) {
+                throw new RuntimeException("字段类型不匹配，无法插入数据:"+fldname+"需要Varchar");
+            }
             if (val != null) {
                 // 根据字段类型转换值
                 if (p.schema().type(fldname) == java.sql.Types.INTEGER) {
