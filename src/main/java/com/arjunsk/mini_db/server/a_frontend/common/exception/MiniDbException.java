@@ -28,7 +28,7 @@ public abstract class MiniDbException extends RuntimeException {
     public String getUserFriendlyMessage() {
         String message = getMessage();
         if (message == null || message.isEmpty()) {
-            return "❌ 发生了一个错误: " + getClass().getSimpleName();
+            return "❌ 发生了一个未知错误: " + getClass().getSimpleName();
         }
         return "❌ " + message;
     }

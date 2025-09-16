@@ -38,8 +38,8 @@ public class MetadataMgr {
     }
 
 
-    public void createIndex(String idxname, String tblname, String fldname, Transaction tx) {
-        idxmgr.createIndex(idxname, tblname, fldname, tx);
+    public int createIndex(String idxname, String tblname, String fldname, Transaction tx) {
+        return idxmgr.createIndex(idxname, tblname, fldname, tx);
     }
 
     public Map<String, IndexInfo> getIndexInfo(String tblname, Transaction tx) {
@@ -52,6 +52,10 @@ public class MetadataMgr {
 
     public void addColumn(String tblname, String columnName, String columnType, int columnLength, Transaction tx) {
         tblmgr.addColumn(tblname, columnName, columnType, columnLength, tx);
+    }
+
+    public void dropColumn(String tblname, String columnName, Transaction tx) {
+        tblmgr.dropColumn(tblname, columnName, tx);
     }
 
     public TableMgr getTableMgr() {

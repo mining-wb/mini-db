@@ -115,52 +115,88 @@ public class MySqlStatementVisitor extends MySQLStatementBaseVisitor {
     public Object visitAlterTable(MySQLStatementParser.AlterTableContext ctx) {
         commandType = COMMAND_TYPE.ALTER_TABLE;
         
-        // 简化处理：从整个上下文中解析ADD COLUMN信息
+        // 改进的解析逻辑：从整个上下文中解析ALTER TABLE信息
         String alterText = ctx.getText();
-        
-        // 由于解析器可能没有正确处理空格，需要手动解析
-        // 查找 "ADDCOLUMN" 或 "ADD COLUMN" 模式
         String upperText = alterText.toUpperCase();
-        int addIndex = -1;
         
-        // 尝试不同的模式
-        if (upperText.contains("ADDCOLUMN")) {
-            addIndex = upperText.indexOf("ADDCOLUMN");
-            String afterAdd = alterText.substring(addIndex + "ADDCOLUMN".length());
-            
-            // 解析列名和类型
-            if (afterAdd.length() > 0) {
-                // 假设格式是 "scoreint" 或 "score int"
-                String columnPart = afterAdd.trim();
-                if (columnPart.endsWith("int")) {
-                    this.alterColumnName = columnPart.substring(0, columnPart.length() - 3);
-                    this.alterColumnType = "int";
-                } else if (columnPart.endsWith("varchar")) {
-                    this.alterColumnName = columnPart.substring(0, columnPart.length() - 7);
-                    this.alterColumnType = "varchar";
-                } else {
-                    // 尝试按空格分割
-                    String[] parts = columnPart.split("\\s+");
-                    if (parts.length >= 2) {
-                        this.alterColumnName = parts[0];
-                        this.alterColumnType = parts[1];
-                    } else {
-                        this.alterColumnName = columnPart;
-                        this.alterColumnType = "int";
-                    }
-                }
-            }
-        } else if (upperText.contains("ADD COLUMN")) {
-            addIndex = upperText.indexOf("ADD COLUMN");
-            String afterAdd = alterText.substring(addIndex + "ADD COLUMN".length()).trim();
-            String[] parts = afterAdd.split("\\s+");
-            if (parts.length >= 2) {
-                this.alterColumnName = parts[0];
-                this.alterColumnType = parts[1];
-            }
+        // 处理ADD COLUMN操作
+        if (upperText.contains("ADDCOLUMN") || upperText.contains("ADD COLUMN")) {
+            parseAddColumn(alterText, upperText);
+        }
+        // 处理DROP COLUMN操作
+        else if (upperText.contains("DROPCOLUMN") || upperText.contains("DROP COLUMN")) {
+            parseDropColumn(alterText, upperText);
         }
         
         return super.visitAlterTable(ctx);
+    }
+    
+    /**
+     * 解析ADD COLUMN操作
+     */
+    private void parseAddColumn(String alterText, String upperText) {
+        String afterAdd = "";
+        
+        if (upperText.contains("ADDCOLUMN")) {
+            int addIndex = upperText.indexOf("ADDCOLUMN");
+            afterAdd = alterText.substring(addIndex + "ADDCOLUMN".length()).trim();
+        } else if (upperText.contains("ADD COLUMN")) {
+            int addIndex = upperText.indexOf("ADD COLUMN");
+            afterAdd = alterText.substring(addIndex + "ADD COLUMN".length()).trim();
+        }
+        
+        // 改进的解析逻辑
+        if (!afterAdd.isEmpty()) {
+            // 使用正则表达式更精确地解析
+            // 支持格式：columnName dataType 或 columnName dataType(length)
+            String[] tokens = afterAdd.split("\\s+");
+            
+            if (tokens.length >= 2) {
+                this.alterColumnName = tokens[0];
+                this.alterColumnType = tokens[1];
+                
+                // 处理VARCHAR(length)格式
+                if (this.alterColumnType.toUpperCase().startsWith("VARCHAR")) {
+                    if (this.alterColumnType.contains("(")) {
+                        // 保持完整的类型定义，如VARCHAR(50)
+                        // 不需要额外处理
+                    } else {
+                        // 如果只是VARCHAR，默认添加长度
+                        this.alterColumnType = "VARCHAR(50)";
+                    }
+                } else if (this.alterColumnType.toUpperCase().equals("INT")) {
+                    this.alterColumnType = "INT";
+                }
+            } else if (tokens.length == 1) {
+                // 只有列名，默认类型为INT
+                this.alterColumnName = tokens[0];
+                this.alterColumnType = "INT";
+            }
+        }
+    }
+    
+    /**
+     * 解析DROP COLUMN操作
+     */
+    private void parseDropColumn(String alterText, String upperText) {
+        String afterDrop = "";
+        
+        if (upperText.contains("DROPCOLUMN")) {
+            int dropIndex = upperText.indexOf("DROPCOLUMN");
+            afterDrop = alterText.substring(dropIndex + "DROPCOLUMN".length()).trim();
+        } else if (upperText.contains("DROP COLUMN")) {
+            int dropIndex = upperText.indexOf("DROP COLUMN");
+            afterDrop = alterText.substring(dropIndex + "DROP COLUMN".length()).trim();
+        }
+        
+        if (!afterDrop.isEmpty()) {
+            // DROP COLUMN只需要列名
+            String[] tokens = afterDrop.split("\\s+");
+            if (tokens.length >= 1) {
+                this.alterColumnName = tokens[0];
+                this.alterColumnType = "DROP"; // 使用特殊标记表示删除操作
+            }
+        }
     }
 
     // Command Attributes for Query & Delete

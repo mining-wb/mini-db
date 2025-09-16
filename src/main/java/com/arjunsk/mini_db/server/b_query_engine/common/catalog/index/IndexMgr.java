@@ -109,7 +109,7 @@ public class IndexMgr {
    * @param fldname the name of the indexed field
    * @param tx      the calling transaction
    */
-  public void createIndex(String idxname, String tblname, String fldname, Transaction tx) {
+  public int createIndex(String idxname, String tblname, String fldname, Transaction tx) {
     // 检查索引是否已存在
     if (indexExists(idxname, tx)) {
       throw new RuntimeException("索引 '" + idxname + "' 已存在");
@@ -136,15 +136,16 @@ public class IndexMgr {
     ts.close();
     
     // 为现有数据创建索引条目
-    populateIndexWithExistingData(idxname, tblname, fldname, tx);
+    int recordCount = populateIndexWithExistingData(idxname, tblname, fldname, tx);
     
     System.out.println("索引 '" + idxname + "' 创建成功，作用于表 '" + tblname + "' 的字段 '" + fldname + "'");
+    return recordCount;
   }
   
   /**
    * 为现有数据填充索引
    */
-  private void populateIndexWithExistingData(String idxname, String tblname, String fldname, Transaction tx) {
+  private int populateIndexWithExistingData(String idxname, String tblname, String fldname, Transaction tx) {
     HeapRWRecordScan scan = null;
     RWIndexScan idx = null;
     
@@ -174,11 +175,12 @@ public class IndexMgr {
       }
       
       System.out.println("已为表 '" + tblname + "' 的字段 '" + fldname + "' 的现有数据创建索引条目 (" + recordCount + " 条记录)");
-      
+      return  recordCount;
     } catch (Exception e) {
       System.err.println("为现有数据创建索引条目时出错: " + e.getMessage());
       e.printStackTrace();
       // 不抛出异常，因为索引元数据已经创建成功
+      return 0;
     } finally {
       // 确保资源被正确释放
       if (idx != null) {

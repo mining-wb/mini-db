@@ -288,8 +288,75 @@ public class TableMgr {
     // 重要：处理现有数据 - 将旧格式的记录转换为新格式
     // 实现数据迁移：备份现有数据，然后重新插入到新格式中
     migrateExistingData(tblname, currentLayout, tx);
+  }
 
-    System.out.println("成功向表 '" + tblname + "' 添加列 '" + columnName + "' (" + columnType + ")");
+  /**
+   * 从现有表删除列
+   *
+   * @param tblname    表名
+   * @param columnName 要删除的列名
+   * @param tx         事务
+   */
+  public void dropColumn(String tblname, String columnName, Transaction tx) {
+    // 检查表是否存在
+    if (!tableExists(tblname, tx)) {
+      throw new RuntimeException("表 '" + tblname + "' 不存在");
+    }
+
+    // 检查列是否存在
+    if (!columnExists(tblname, columnName, tx)) {
+      throw new RuntimeException("列 '" + columnName + "' 在表 '" + tblname + "' 中不存在");
+    }
+
+    // 检查是否为主键列（简化实现，这里暂时跳过主键检查）
+    // TODO: 添加主键检查逻辑
+
+    // 从minidb_columns表中删除列记录
+    HeapRWRecordScan fcat = new HeapRWRecordScan(tx, "minidb_columns", fcatRecordValueLayout);
+    while (fcat.next()) {
+      if (fcat.getString("tblname").equals(tblname) && 
+          fcat.getString("fldname").equals(columnName)) {
+        fcat.delete();
+        break;
+      }
+    }
+    fcat.close();
+
+    // 重新计算表的布局和slot size
+    recalculateTableLayout(tblname, tx);
+
+    System.out.println("列 '" + columnName + "' 已从表 '" + tblname + "' 中删除");
+  }
+
+  /**
+   * 重新计算表的布局和slot size
+   */
+  private void recalculateTableLayout(String tblname, Transaction tx) {
+    // 获取所有剩余的列
+    HeapRWRecordScan fcat = new HeapRWRecordScan(tx, "minidb_columns", fcatRecordValueLayout);
+    int newSlotSize = 0;
+    int currentOffset = 0;
+
+    // 重新计算每列的偏移量和总大小
+    while (fcat.next()) {
+      if (fcat.getString("tblname").equals(tblname)) {
+        int length = fcat.getInt("length");
+        fcat.setInt("offset", currentOffset);
+        currentOffset += length;
+        newSlotSize = currentOffset;
+      }
+    }
+    fcat.close();
+
+    // 更新表的slot size
+    HeapRWRecordScan tcat = new HeapRWRecordScan(tx, "minidb_tables", tcatRecordValueLayout);
+    while (tcat.next()) {
+      if (tcat.getString("tblname").equals(tblname)) {
+        tcat.setInt("slotsize", newSlotSize);
+        break;
+      }
+    }
+    tcat.close();
   }
 
   /**
