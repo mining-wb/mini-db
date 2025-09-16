@@ -316,21 +316,7 @@ public class TableMgr {
     // 获取当前表的布局（删除列之前）
     TablePhysicalLayout currentLayout = getLayout(tblname, tx);
     
-    // 从minidb_columns表中删除列记录
-    HeapRWRecordScan fcat = new HeapRWRecordScan(tx, "minidb_columns", fcatRecordValueLayout);
-    while (fcat.next()) {
-      if (fcat.getString("tblname").equals(tblname) && 
-          fcat.getString("fldname").equals(columnName)) {
-        fcat.delete();
-        break;
-      }
-    }
-    fcat.close();
-
-    // 重新计算表的布局和slot size
-    recalculateTableLayout(tblname, tx);
-
-    // 重要：迁移现有数据，移除被删除的列数据
+    // 重要：数据迁移（包含元数据删除和布局重新计算）
     int result = migrateDataForDropColumn(tblname, currentLayout, columnName, tx);
 
     System.out.println("列 '" + columnName + "' 已从表 '" + tblname + "' 中删除");
@@ -379,10 +365,7 @@ public class TableMgr {
   private int migrateDataForDropColumn(String tblname, TablePhysicalLayout oldLayout, String droppedColumn, Transaction tx) {
     System.out.println("开始数据迁移：移除列 '" + droppedColumn + "' 的数据...");
     
-    // 获取新的表布局（删除列之后）
-    TablePhysicalLayout newLayout = getLayout(tblname, tx);
-    
-    // 备份现有数据
+    // 备份现有数据（只保存不被删除的列）
     List<Map<String, Object>> backupData = new ArrayList<>();
     HeapRWRecordScan oldScan = new HeapRWRecordScan(tx, tblname, oldLayout);
     
@@ -393,10 +376,14 @@ public class TableMgr {
       // 只保存不被删除的列的数据
       for (String fieldName : oldLayout.schema().fields()) {
         if (!fieldName.equals(droppedColumn)) {
-          if (oldLayout.schema().type(fieldName) == java.sql.Types.INTEGER) {
-            record.put(fieldName, oldScan.getInt(fieldName));
-          } else {
-            record.put(fieldName, oldScan.getString(fieldName));
+          try {
+            if (oldLayout.schema().type(fieldName) == java.sql.Types.INTEGER) {
+              record.put(fieldName, oldScan.getInt(fieldName));
+            } else {
+              record.put(fieldName, oldScan.getString(fieldName));
+            }
+          } catch (Exception e) {
+            System.err.println("读取字段 '" + fieldName + "' 时出错: " + e.getMessage());
           }
         }
       }
@@ -415,6 +402,13 @@ public class TableMgr {
     }
     clearScan.close();
     
+    // 先删除列元数据，然后获取新布局
+    deleteColumnMetadata(tblname, droppedColumn, tx);
+    recalculateTableLayout(tblname, tx);
+    
+    // 获取新的表布局
+    TablePhysicalLayout newLayout = getLayout(tblname, tx);
+    
     // 使用新布局重新插入数据
     System.out.println("使用新布局重新插入数据...");
     HeapRWRecordScan newScan = new HeapRWRecordScan(tx, tblname, newLayout);
@@ -426,19 +420,43 @@ public class TableMgr {
       // 插入所有保留的列数据
       for (String fieldName : newLayout.schema().fields()) {
         if (record.containsKey(fieldName)) {
-          if (newLayout.schema().type(fieldName) == java.sql.Types.INTEGER) {
-            newScan.setInt(fieldName, (Integer) record.get(fieldName));
-          } else {
-            newScan.setString(fieldName, (String) record.get(fieldName));
+          Object value = record.get(fieldName);
+          if (value != null) {
+            try {
+              if (newLayout.schema().type(fieldName) == java.sql.Types.INTEGER) {
+                newScan.setInt(fieldName, (Integer) value);
+              } else {
+                newScan.setString(fieldName, (String) value);
+              }
+            } catch (Exception e) {
+              System.err.println("插入字段 '" + fieldName + "' 时出错: " + e.getMessage());
+            }
           }
         }
       }
+      
       insertedCount++;
     }
     newScan.close();
     
     System.out.println("数据迁移完成，重新插入了 " + insertedCount + " 条记录");
     return insertedCount;
+  }
+  
+  /**
+   * 删除列元数据（从migrateDataForDropColumn中分离出来）
+   */
+  private void deleteColumnMetadata(String tblname, String columnName, Transaction tx) {
+    // 从minidb_columns表中删除列记录
+    HeapRWRecordScan fcat = new HeapRWRecordScan(tx, "minidb_columns", fcatRecordValueLayout);
+    while (fcat.next()) {
+      if (fcat.getString("tblname").equals(tblname) && 
+          fcat.getString("fldname").equals(columnName)) {
+        fcat.delete();
+        break;
+      }
+    }
+    fcat.close();
   }
 
   /**
