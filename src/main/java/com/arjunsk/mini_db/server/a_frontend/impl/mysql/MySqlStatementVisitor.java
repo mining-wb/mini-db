@@ -119,74 +119,86 @@ public class MySqlStatementVisitor extends MySQLStatementBaseVisitor {
         String alterText = ctx.getText();
         String upperText = alterText.toUpperCase();
         
-        // 处理ADD COLUMN操作
-        if (upperText.contains("ADDCOLUMN") || upperText.contains("ADD COLUMN")) {
+        // 处理ADD COLUMN操作（仅支持标准格式）
+        if (upperText.contains("ADD COLUMN")) {
             parseAddColumn(alterText, upperText);
         }
-        // 处理DROP COLUMN操作
-        else if (upperText.contains("DROPCOLUMN") || upperText.contains("DROP COLUMN")) {
+        // 处理DROP COLUMN操作（仅支持标准格式）
+        else if (upperText.contains("DROP COLUMN")) {
             parseDropColumn(alterText, upperText);
+        }
+        else {
+            throw new RuntimeException("不支持的ALTER TABLE操作。支持的格式: ADD COLUMN 或 DROP COLUMN");
         }
         
         return super.visitAlterTable(ctx);
     }
     
     /**
-     * 解析ADD COLUMN操作
+     * 解析ADD COLUMN操作（仅支持标准SQL格式）
      */
     private void parseAddColumn(String alterText, String upperText) {
         String afterAdd = "";
         
-        if (upperText.contains("ADDCOLUMN")) {
-            int addIndex = upperText.indexOf("ADDCOLUMN");
-            afterAdd = alterText.substring(addIndex + "ADDCOLUMN".length()).trim();
-        } else if (upperText.contains("ADD COLUMN")) {
+        // 只支持标准的 "ADD COLUMN" 格式（有空格）
+        if (upperText.contains("ADD COLUMN")) {
             int addIndex = upperText.indexOf("ADD COLUMN");
             afterAdd = alterText.substring(addIndex + "ADD COLUMN".length()).trim();
+        } else {
+            // 如果不是标准格式，报错
+            throw new RuntimeException("请使用标准SQL格式: ALTER TABLE tablename ADD COLUMN columnname datatype");
         }
         
-        // 改进的解析逻辑
+        // 解析列名和类型（要求有空格分隔）
         if (!afterAdd.isEmpty()) {
-            // 使用正则表达式更精确地解析
-            // 支持格式：columnName dataType 或 columnName dataType(length)
             String[] tokens = afterAdd.split("\\s+");
             
             if (tokens.length >= 2) {
                 this.alterColumnName = tokens[0];
                 this.alterColumnType = tokens[1];
                 
-                // 处理VARCHAR(length)格式
-                if (this.alterColumnType.toUpperCase().startsWith("VARCHAR")) {
-                    if (this.alterColumnType.contains("(")) {
-                        // 保持完整的类型定义，如VARCHAR(50)
-                        // 不需要额外处理
-                    } else {
-                        // 如果只是VARCHAR，默认添加长度
-                        this.alterColumnType = "VARCHAR(50)";
-                    }
-                } else if (this.alterColumnType.toUpperCase().equals("INT")) {
-                    this.alterColumnType = "INT";
+                // 标准化类型名称
+                normalizeColumnType();
+            } else {
+                throw new RuntimeException("列定义格式错误，正确格式: columnname datatype (如: age INT 或 name VARCHAR(50))");
+            }
+        }
+    }
+    
+    /**
+     * 标准化列类型
+     */
+    private void normalizeColumnType() {
+        if (this.alterColumnType != null) {
+            String upperType = this.alterColumnType.toUpperCase();
+            
+            if (upperType.startsWith("VARCHAR")) {
+                if (!upperType.contains("(")) {
+                    // 如果VARCHAR没有长度，添加默认长度
+                    this.alterColumnType = "VARCHAR(50)";
+                } else {
+                    // 保持原有格式
+                    this.alterColumnType = upperType;
                 }
-            } else if (tokens.length == 1) {
-                // 只有列名，默认类型为INT
-                this.alterColumnName = tokens[0];
+            } else if (upperType.equals("INT")) {
                 this.alterColumnType = "INT";
             }
         }
     }
     
     /**
-     * 解析DROP COLUMN操作
+     * 解析DROP COLUMN操作（仅支持标准SQL格式）
      */
     private void parseDropColumn(String alterText, String upperText) {
         String afterDrop = "";
         
-        if (upperText.contains("DROPCOLUMN")) {
-            int dropIndex = upperText.indexOf("DROPCOLUMN");
-            afterDrop = alterText.substring(dropIndex + "DROPCOLUMN".length()).trim();
-        } else if (upperText.contains("DROP COLUMN")) {
+        // 只支持标准的 "DROP COLUMN" 格式（有空格）
+        if (upperText.contains("DROP COLUMN")) {
             int dropIndex = upperText.indexOf("DROP COLUMN");
             afterDrop = alterText.substring(dropIndex + "DROP COLUMN".length()).trim();
+        } else {
+            // 如果不是标准格式，报错
+            throw new RuntimeException("请使用标准SQL格式: ALTER TABLE tablename DROP COLUMN columnname");
         }
         
         if (!afterDrop.isEmpty()) {
@@ -195,6 +207,8 @@ public class MySqlStatementVisitor extends MySQLStatementBaseVisitor {
             if (tokens.length >= 1) {
                 this.alterColumnName = tokens[0];
                 this.alterColumnType = "DROP"; // 使用特殊标记表示删除操作
+            } else {
+                throw new RuntimeException("请指定要删除的列名");
             }
         }
     }
