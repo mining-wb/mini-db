@@ -28,20 +28,24 @@ public class DerbyParser implements IParser {
         lex = new DerbyLexer(s);
     }
 
+    //判断单词为标识符
     public String field() {
-        return lex.eatId();
+        return lex.eatId();  //如果当前令牌是标识符，则返回标识符。
     }
 
+    //判断单词为常量
     public D_Constant constant() {
-        if (lex.matchStringConstant()) return new D_Constant(lex.eatStringConstant());
-        else return new D_Constant(lex.eatIntConstant());
+        if (lex.matchStringConstant()) return new D_Constant(lex.eatStringConstant());  //如果当前令牌是字符串，则返回字符串常量。
+        else return new D_Constant(lex.eatIntConstant());  //如果当前令牌是整数，则返回整数常量。
     }
 
+    //单词（常量或标识符）拼装表达式
     public C_Expression expression() {
-        if (lex.matchId()) return new C_Expression(field());
-        else return new C_Expression(constant());
+        if (lex.matchId()) return new C_Expression(field());    //如果当前令牌是标识符，则返回标识符表达式。
+        else return new C_Expression(constant());  //如果当前令牌是整数或字符串，则返回常量表达式。
     }
 
+    //表达式拼装条件项
     public B_Term term() {
         C_Expression lhs = expression();
         lex.eatDelim('=');
@@ -49,7 +53,7 @@ public class DerbyParser implements IParser {
         return new B_Term(lhs, rhs);
     }
 
-    // OK
+    // 条件项拼装条件句
     public A_Predicate predicate() {
         A_Predicate pred = new A_Predicate(term());
         if (lex.matchKeyword("and")) {
@@ -60,7 +64,7 @@ public class DerbyParser implements IParser {
     }
 
 
-    // OK
+    // 当此句为查询语句时，拼装查询语句。
     public QueryData queryCmd() {
         lex.eatKeyword("select");
         List<String> fields = selectList();
@@ -74,7 +78,7 @@ public class DerbyParser implements IParser {
         return new QueryData(fields, table, pred);
     }
 
-    // OK
+    // 查询字段列表
     private List<String> selectList() {
         List<String> L = new ArrayList<String>();
         L.add(field());
@@ -85,9 +89,7 @@ public class DerbyParser implements IParser {
         return L;
     }
 
-
-// Methods for parsing the various update commands
-
+    // 当此句为表更新语句时，拼装更新语句。
     public Object updateCmd() {
         if (lex.matchKeyword("insert")) return insert();
         else if (lex.matchKeyword("delete")) return delete();
@@ -95,14 +97,14 @@ public class DerbyParser implements IParser {
         else return create();
     }
 
+    // 当此句为创建语句时，拼装创建语句。
     private Object create() {
         lex.eatKeyword("create");
         if (lex.matchKeyword("table")) return createTable();
         else return createIndex();
     }
 
-// Method for parsing delete commands
-
+    // 当此句为删除语句时，拼装删除语句。
     public DeleteData delete() {
         lex.eatKeyword("delete");
         lex.eatKeyword("from");
@@ -115,8 +117,7 @@ public class DerbyParser implements IParser {
         return new DeleteData(tblname, pred);
     }
 
-// Methods for parsing insert commands
-
+    // 当此句为插入语句时，拼装插入语句。
     public InsertData insert() {
         lex.eatKeyword("insert");
         lex.eatKeyword("into");
@@ -131,6 +132,7 @@ public class DerbyParser implements IParser {
         return new InsertData(tblname, flds, vals);
     }
 
+    // 插入字段列表
     private List<String> fieldList() {
         List<String> L = new ArrayList<String>();
         L.add(field());
@@ -141,6 +143,7 @@ public class DerbyParser implements IParser {
         return L;
     }
 
+    // 插入常量值列表(与上方对应)
     private List<D_Constant> constList() {
         List<D_Constant> L = new ArrayList<D_Constant>();
         L.add(constant());
@@ -151,8 +154,7 @@ public class DerbyParser implements IParser {
         return L;
     }
 
-// Method for parsing modify commands
-
+    // 当此句为修改语句时，拼装修改语句。
     public ModifyData modify() {
         lex.eatKeyword("update");
         String tblname = lex.eatId();
@@ -168,17 +170,18 @@ public class DerbyParser implements IParser {
         return new ModifyData(tblname, fldname, newval, pred);
     }
 
-// Method for parsing create table commands
 
+    // 当此句为创建表语句时，拼装创建表语句。
     public CreateTableData createTable() {
         lex.eatKeyword("table");
         String tblname = lex.eatId();
         lex.eatDelim('(');
-        TableDefinition sch = fieldDefs();
+        TableDefinition sch = fieldDefs();  //属性（字段、列名）列表
         lex.eatDelim(')');
         return new CreateTableData(tblname, sch);
     }
 
+    // 创建表字段列表(与上方对应)。
     private TableDefinition fieldDefs() {
         TableDefinition tableDefinition = fieldDef();
         if (lex.matchDelim(',')) {
@@ -200,11 +203,13 @@ public class DerbyParser implements IParser {
         return tableDefinition;
     }
 
+    // 创建单个字段。
     private TableDefinition fieldDef() {
         String fldname = field();
         return fieldType(fldname);
     }
 
+    // 创建单个字段类型。
     private TableDefinition fieldType(String fldname) {
         TableDefinition tableDefinition = new TableDefinition();
         if (lex.matchKeyword("int")) {
@@ -220,9 +225,7 @@ public class DerbyParser implements IParser {
         return tableDefinition;
     }
 
-
-//  Method for parsing create index commands
-
+    // 当此句为创建索引语句时，拼装创建索引语句。
     public CreateIndexData createIndex() {
         lex.eatKeyword("index");
         String idxname = lex.eatId();

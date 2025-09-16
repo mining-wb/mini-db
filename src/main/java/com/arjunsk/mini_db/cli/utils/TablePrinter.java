@@ -51,15 +51,20 @@ public class TablePrinter {
         System.out.println(sb.toString());
     }
 
+    //打印列名
     private void writeColumnNames(final List<Column> columns, final StringBuilder sb) {
         sb.append("|");
         for (Column column : columns) {
+            //% 是格式化说明符的开始 
+            //- 是左对齐标志（没有 - 就是右对齐）
+            //s代表String类型
             sb.append(String.format(" %-" + (column.width) + "s", column.name));
             sb.append("|");
         }
         sb.append("\n");
     }
 
+    //分割线，用于分隔列名和数据
     private void writeSeparator(final List<Column> columns, final StringBuilder sb) {
         sb.append("+");
         for (Column column : columns) {
@@ -69,6 +74,7 @@ public class TablePrinter {
         sb.append("\n");
     }
 
+    //打印数据
     private void writeValues(final List<Column> columns, final List<Row> rows, final StringBuilder sb) {
         for (Row row : rows) {
             int columnIdx = 0;

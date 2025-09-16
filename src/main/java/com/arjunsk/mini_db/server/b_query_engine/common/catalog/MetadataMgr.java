@@ -54,6 +54,10 @@ public class MetadataMgr {
         tblmgr.addColumn(tblname, columnName, columnType, columnLength, tx);
     }
 
+    public void dropColumn(String tblname, String columnName, Transaction tx) {
+        tblmgr.dropColumn(tblname, columnName, tx);
+    }
+
     public TableMgr getTableMgr() {
         return tblmgr;
     }

@@ -90,12 +90,11 @@ public class B_Term {
 
     /**
      * 判断该项是否为"F1=F2"的形式，
-     * 其中F1是指定的字段，F2是另一个字段。
-     * 如果是，则返回该字段的名称。
+     * 如果是，则返回被比较字段（参数为比较字段）的名称。
      * 如果不是，则返回null。
      *
-     * @param fldname 字段名
-     * @return 另一个字段的名称，或null
+     * @param fldname 比较字段名
+     * @return 被比较字段的名称，或null
      */
     public String equatesWithField(String fldname) {
         if (lhs.isFieldName() &&
@@ -114,7 +113,7 @@ public class B_Term {
      * 如果该项的两个表达式都适用于指定的模式，则返回true
      *
      * @param sch 模式
-     * @return 如果两个表达式都适用于模式则返回true
+     * @return 如果两个表达式都适用于模式（字段在表内）则返回true
      */
     public boolean appliesTo(TableDefinition sch) {
         return lhs.appliesTo(sch) && rhs.appliesTo(sch);

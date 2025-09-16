@@ -189,21 +189,73 @@ public class BetterUpdatePlanner implements UpdatePlanner {
 
     public int executeAlterTable(AlterTableData data, Transaction tx) {
         try {
-            // 实际实现：添加列到表
-            System.out.println("添加列 '" + data.columnName() + "' 到表 '" + data.tableName() + "'");
-            
-            // 确定列长度
-            int columnLength = 4; // 默认长度
-            if ("varchar".equalsIgnoreCase(data.columnType())) {
-                columnLength = 20; // varchar默认长度
+            if (data.isAddColumn()) {
+                // 添加列操作
+                System.out.println("添加列 '" + data.columnName() + "' 到表 '" + data.tableName() + "'");
+                
+                // 解析列类型和长度
+                String columnType = data.columnType();
+                int columnLength = parseColumnLength(columnType);
+                String baseType = parseBaseType(columnType);
+                
+                // 调用 MetadataMgr 来实际修改表结构
+                mdm.addColumn(data.tableName(), data.columnName(), baseType, columnLength, tx);
+                
+                System.out.println("成功添加列 '" + data.columnName() + "' (" + columnType + ") 到表 '" + data.tableName() + "'");
+                
+            } else if (data.isDropColumn()) {
+                // 删除列操作
+                System.out.println("删除列 '" + data.columnName() + "' 从表 '" + data.tableName() + "'");
+                
+                // 调用 MetadataMgr 来删除列
+                mdm.dropColumn(data.tableName(), data.columnName(), tx);
+                
+                System.out.println("成功删除列 '" + data.columnName() + "' 从表 '" + data.tableName() + "'");
             }
             
-            // 调用 MetadataMgr 来实际修改表结构
-            mdm.addColumn(data.tableName(), data.columnName(), data.columnType(), columnLength, tx);
             return 0;
         } catch (Exception e) {
             System.out.println("修改表 '" + data.tableName() + "' 失败: " + e.getMessage());
             throw e;
         }
+    }
+
+    /**
+     * 解析列类型的基础类型
+     */
+    private String parseBaseType(String columnType) {
+        String upperType = columnType.toUpperCase();
+        if (upperType.startsWith("VARCHAR")) {
+            return "varchar";
+        } else if (upperType.equals("INT")) {
+            return "int";
+        }
+        return "int"; // 默认类型
+    }
+
+    /**
+     * 解析列类型的长度
+     */
+    private int parseColumnLength(String columnType) {
+        String upperType = columnType.toUpperCase();
+        
+        if (upperType.startsWith("VARCHAR")) {
+            // 解析VARCHAR(length)格式
+            if (upperType.contains("(") && upperType.contains(")")) {
+                try {
+                    int start = upperType.indexOf("(") + 1;
+                    int end = upperType.indexOf(")");
+                    String lengthStr = upperType.substring(start, end);
+                    return Integer.parseInt(lengthStr);
+                } catch (Exception e) {
+                    return 50; // 默认VARCHAR长度
+                }
+            }
+            return 50; // 默认VARCHAR长度
+        } else if (upperType.equals("INT")) {
+            return 4; // INT类型长度
+        }
+        
+        return 4; // 默认长度
     }
 }

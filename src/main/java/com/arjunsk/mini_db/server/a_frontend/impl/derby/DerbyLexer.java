@@ -14,7 +14,7 @@ import java.util.Collection;
  */
 public class DerbyLexer {
     private Collection<String> keywords;
-    private StreamTokenizer tok;
+    private StreamTokenizer tok;    //分词器
 
     /**
      * 为SQL语句s创建新的词法分析器。
@@ -37,11 +37,11 @@ public class DerbyLexer {
     /**
      * 如果当前令牌是指定的分隔符字符，则返回true。
      *
-     * @param d 表示分隔符的字符
+     * @param d 表示分隔符的字符（.或,或括号或空格或=）
      * @return 如果分隔符是当前令牌则返回true
      */
     public boolean matchDelim(char d) {
-        return d == (char) tok.ttype;
+        return d == (char) tok.ttype;   //token type
     }
 
     /**
@@ -50,7 +50,7 @@ public class DerbyLexer {
      * @return 如果当前令牌是整数则返回true
      */
     public boolean matchIntConstant() {
-        return tok.ttype == StreamTokenizer.TT_NUMBER;
+        return tok.ttype == StreamTokenizer.TT_NUMBER;  //含义：StreamTokenizer 类中定义的常量。值：通常是 -2。表示：当前令牌是一个数字。
     }
 
     /**
@@ -59,7 +59,7 @@ public class DerbyLexer {
      * @return 如果当前令牌是字符串则返回true
      */
     public boolean matchStringConstant() {
-        return '\'' == (char) tok.ttype;
+        return '\'' == (char) tok.ttype;    //sql字符串以单引号开头
     }
 
     /**
@@ -69,17 +69,18 @@ public class DerbyLexer {
      * @return 如果该关键字是当前令牌则返回true
      */
     public boolean matchKeyword(String w) {
-        return tok.ttype == StreamTokenizer.TT_WORD && tok.sval.equals(w);
+        return tok.ttype == StreamTokenizer.TT_WORD && tok.sval.equals(w);   //token type是单词，并且单词等于w。
     }
 
     /**
      * 如果当前令牌是合法的标识符，则返回true。
      *
-     * @return 如果当前令牌是标识符则返回true
+     * @return 如果当前令牌是标识符（如字段名、表名）则返回true
      */
     public boolean matchId() {
         return tok.ttype == StreamTokenizer.TT_WORD && !keywords.contains(tok.sval);
     }
+    
 
 // 消费当前令牌的方法
 
