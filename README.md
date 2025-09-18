@@ -288,15 +288,23 @@ mini-db/
 ![输入图片说明](images/%E5%88%9B%E5%BB%BAsuoyin.png)
 
 600条数据的查询测试
+
 不使用索引
+
 ![输入图片说明](images/no_index_600.png)
+
 使用索引
+
 ![输入图片说明](images/use_index_600.png)
 
 1100条测试的查询测试
+
 不使用索引
+
 ![输入图片说明](images/no_index_1100.png)
+
 使用索引
+
 ![输入图片说明](images/use_index_1100.png)
 
 可以看到有明显的差距
