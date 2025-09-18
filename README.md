@@ -285,9 +285,13 @@ mini-db/
 #### 4.6 索引性能测试
 **测试内容**：索引创建、索引查询优化
 **测试截图位置**：
-![create_index](images/create_index.png)
-![insert_100](images/i_100.png)
-![select_100](images/s_100.png)
+![输入图片说明](images/%E5%88%9B%E5%BB%BAsuoyin.png)
+
+![输入图片说明](images/no_index_600.png)
+![输入图片说明](images/use_index_600.png)
+
+![输入图片说明](images/no_index_1100.png)
+![输入图片说明](images/use_index_1100.png)
 
 #### 4.7 数据持久化测试
 **测试内容**：数据重启保持、元数据完整性、恢复机制
